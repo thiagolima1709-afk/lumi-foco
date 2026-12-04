@@ -152,6 +152,9 @@ label{font-weight:700}
 .tag{position:absolute;top:-12px;background:#F7C548;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
 @media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body{background:#fff}.tabs,.ghost,.noprint,.planline{display:none!important}.card,.kpi{break-inside:avoid;border:1px solid #ddd}#fx{display:none}}
+.admr{padding:12px 0;border-bottom:1px solid #eee;word-break:break-word}
+.admr .badge{display:inline-block;margin-top:6px}
+.kpi small{color:var(--muted);font-weight:700}
 .modal{position:fixed;inset:0;background:rgba(45,49,66,.45);display:grid;place-items:center;z-index:20;padding:20px}
 .dlg{background:#fff;border-radius:22px;padding:20px;max-width:380px;width:100%}
 .dlg p{font-size:18px;font-weight:700;margin:0 0 6px;text-align:center;line-height:1.4}
@@ -269,7 +272,9 @@ function ask(msg, ok='Confirmar'){
 }
 
 /* ----- Modo NUVEM: Supabase (login + dados) e assinatura vendida pela Greenn ----- */
-let SB = null, CU = null, SUB = null, pushT = null, RECOVERY = false, READY = false;
+let SB = null, CU = null, SUB = null, pushT = null, RECOVERY = false, READY = false, ADMIN = false;
+// Acesso liberado à mão pelo admin pode ter prazo; o da Greenn segue o status que a Greenn envia.
+const subAtiva = () => !!(SUB && SUB.ativo && !(SUB.status === 'manual' && SUB.fim_periodo && Date.parse(SUB.fim_periodo) < Date.now()));
 function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 function traduz(e){
   const m = ((e && e.message) || '').toLowerCase();
@@ -291,6 +296,8 @@ const CloudAuth = {
   async begin(u){
     CU = u; USER = u.email.toLowerCase(); S = load();   // cópia local primeiro (abre rápido)
     await this.refresh();
+    const adm = await SB.rpc('sou_admin');   // o banco é quem diz se esta conta é admin
+    ADMIN = !adm.error && adm.data === true;
     const { data } = await SB.from('progresso').select('dados').eq('user_id', u.id).maybeSingle();
     if(data && data.dados){ const c = data.dados; S = Object.assign(structuredClone(DEF), c, {settings:Object.assign({}, DEF.settings, c.settings||{})}); lsSet(dataKey(), S); }
   },
@@ -310,11 +317,11 @@ const CloudAuth = {
     await this.begin(data.user);
   },
   async reset(email){ const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: appUrl() }); if(error) throw traduz(error); },
-  signOut(){ SB.auth.signOut(); CU = null; SUB = null; USER = null; S = structuredClone(DEF); },
+  signOut(){ SB.auth.signOut(); CU = null; SUB = null; ADMIN = false; USER = null; S = structuredClone(DEF); },
   user(){
     if(!CU) return null;
     const trialEnd = (Date.parse(CU.created_at) || Date.now()) + CONFIG.trialDays*864e5;
-    return { name: (CU.user_metadata || {}).name || '', plan: SUB && SUB.ativo ? 'premium' : (Date.now() < trialEnd ? 'trial' : 'free'), trialEnd, planName: '' };
+    return { name: (CU.user_metadata || {}).name || '', plan: subAtiva() ? 'premium' : (Date.now() < trialEnd ? 'trial' : 'free'), trialEnd, planName: '' };
   },
   push(){   // envia o progresso para a nuvem (pais veem em qualquer aparelho)
     if(!CU) return;
@@ -936,12 +943,15 @@ function checkPin(){ if($('pin').value === S.pin) parents('prog'); else { $('per
 function parents(tab){
   clearAll(); mode = 'parent';
   const tabs = [['prog','📊 Progresso'],['rot','📋 Rotina'],['rew','🎁 Prêmios'],['conta','👤 Conta'],['cfg','⚙️ Ajustes'],['tips','💡 Dicas']];
+  if(ADMIN) tabs.push(['adm','🛠️ Admin']);
+  if(tab === 'adm' && !ADMIN) tab = 'prog';
   view(`<header class="top"><button class="ghost" onclick="go('home')" aria-label="Voltar para a criança">⬅️</button><h2>Área dos pais</h2><span style="width:56px"></span></header>
   <p class="planline">${esc(USER)} · <b class="badge ${planStatus().premium?'prem':''}">${planStatus().label}</b></p>
   <nav class="tabs">${tabs.map(t => `<button class="tab ${t[0]===tab?'on':''}" onclick="parents('${t[0]}')">${t[1]}</button>`).join('')}</nav>${PT[tab]()}`);
 }
 const fmtDT = d => new Date(d).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
 const PT = {
+  adm(){ setTimeout(admLoad); return `<div id="adm"><div class="card center"><p class="hint">Carregando contas e acessos...</p></div></div>`; },
   prog(){
     const R = report(), prem = isPremium(), tr = taskRates(R), gs = gameStats(R);
     const mc = MOODS.map((_,i) => R.moods.filter(m => m.m === i).length), mmax = Math.max(1, ...mc);
@@ -1193,7 +1203,129 @@ async function cancelSub(){
 }
 async function syncSub(){
   await CloudAuth.refresh(); parents('conta');
-  toast(SUB && SUB.ativo ? 'Premium ativo! ⭐' : 'Ainda não encontramos a assinatura. Pode levar alguns minutos.');
+  toast(subAtiva() ? 'Premium ativo! ⭐' : 'Ainda não encontramos a assinatura. Pode levar alguns minutos.');
+}
+
+/* ===== Admin: gerenciar acessos dos clientes (só para a conta admin) =====
+   O banco confere de novo se a conta é admin em cada leitura e alteração (supabase/admin.sql). */
+let ADM = {users:[], subs:[], q:''};
+const ADM_STATUS = {paid:'Pago (Greenn)', trialing:'Em teste (Greenn)', pending_payment:'Aguardando pagamento', manual:'Liberado por você',
+  bloqueado:'Bloqueado por você', unpaid:'Não pago', canceled:'Cancelado', cancelled:'Cancelado', refunded:'Reembolsado', chargedback:'Chargeback', ended:'Finalizado'};
+const fmtDia = d => d ? new Date(d).toLocaleDateString('pt-BR') : '';
+async function admLoad(){
+  if(!ADMIN || !$('adm')) return;
+  const [u, s] = await Promise.all([SB.rpc('admin_usuarios'), SB.from('assinaturas').select('*').order('atualizado_em', {ascending:false})]);
+  if(u.error || s.error){ $('adm').innerHTML = `<div class="card"><p class="err">Não foi possível carregar: ${esc((u.error||s.error).message)}</p></div>`; return; }
+  ADM.users = u.data || []; ADM.subs = s.data || [];
+  admRender();
+}
+function admRows(){
+  const subs = Object.fromEntries(ADM.subs.map(x => [x.email.toLowerCase(), x]));
+  const rows = ADM.users.map(u => ({email:u.email.toLowerCase(), nome:u.nome, criado:u.criado_em, login:u.ultimo_login, conta:true, sub:subs[u.email.toLowerCase()]}));
+  const comConta = new Set(rows.map(r => r.email));
+  ADM.subs.forEach(x => { if(!comConta.has(x.email.toLowerCase())) rows.push({email:x.email.toLowerCase(), conta:false, sub:x}); });
+  const q = ADM.q.trim().toLowerCase();
+  return q ? rows.filter(r => r.email.includes(q) || (r.nome||'').toLowerCase().includes(q)) : rows;
+}
+function admSituacao(r){
+  const s = r.sub;
+  if(s){
+    const vencido = s.status === 'manual' && s.fim_periodo && Date.parse(s.fim_periodo) < Date.now();
+    const ok = s.ativo && !vencido;
+    const prazo = s.status === 'manual' ? (s.fim_periodo ? ` até ${fmtDia(s.fim_periodo)}` : ' sem prazo') : '';
+    return {ok, txt: vencido ? `Prazo vencido em ${fmtDia(s.fim_periodo)}` : (ADM_STATUS[s.status] || s.status) + prazo};
+  }
+  const fim = (Date.parse(r.criado) || 0) + CONFIG.trialDays*864e5;
+  return Date.now() < fim ? {ok:true, txt:`Teste grátis até ${fmtDia(fim)}`} : {ok:false, txt:'Sem acesso (plano gratuito)'};
+}
+function admRender(){
+  const el = $('adm'); if(!el) return;
+  const ativos = ADM.users.filter(u => admSituacao({...u, criado:u.criado_em, sub:ADM.subs.find(x => x.email.toLowerCase() === u.email.toLowerCase())}).ok).length;
+  el.innerHTML = `<div class="kpis"><div class="kpi"><b>${ADM.users.length}</b><small>contas</small></div><div class="kpi"><b>${ADM.subs.filter(x => x.ativo).length}</b><small>acessos pagos ou liberados</small></div><div class="kpi"><b>${ativos}</b><small>com Premium agora</small></div></div>
+  <div class="card"><h3>➕ Dar acesso Premium</h3>
+    <p class="hint" style="margin-top:0">Funciona mesmo se a pessoa ainda não criou a conta: quando ela criar com este e-mail, já entra como Premium.</p>
+    <form class="form" onsubmit="event.preventDefault();admNovo()"><input id="admMail" type="email" placeholder="email@do-cliente.com" required style="flex:1;min-width:200px">
+    <select id="admDias">${ADM_PRAZOS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('')}</select>
+    <button class="pill small">Liberar</button></form></div>
+  <div class="card"><h3>👥 Contas e acessos</h3>
+    <input id="admQ" type="search" placeholder="Buscar por e-mail ou nome" value="${esc(ADM.q)}" oninput="ADM.q=this.value;admList()" style="width:100%">
+    <div id="admList"></div>
+    <div class="row" style="margin-bottom:0"><button class="pill soft small" onclick="admLoad()">🔄 Atualizar lista</button></div></div>`;
+  admList();
+}
+function admList(){
+  const el = $('admList'); if(!el) return;
+  const rows = admRows();
+  el.innerHTML = rows.length ? rows.map(r => { const st = admSituacao(r), e = esc(r.email), a = encodeURIComponent(r.email); return `<div class="admr">
+    <div><b>${e}</b>${r.nome ? ` · ${esc(r.nome)}` : ''}${r.email === USER ? ' <span class="badge">você</span>' : ''}
+      <div class="hint" style="margin:2px 0 0;text-align:left">${r.conta ? `Conta criada em ${fmtDia(r.criado)}${r.login ? ` · último acesso ${fmtDia(r.login)}` : ''}` : 'Ainda não criou a conta no app'}</div>
+      <span class="badge ${st.ok ? 'prem' : ''}">${st.ok ? '⭐ ' : '🔒 '}${esc(st.txt)}</span></div>
+    <div class="row" style="justify-content:flex-start;margin:8px 0 0">
+      <button class="pill soft small" onclick="admEditar('${a}')">✏️ Alterar acesso</button>
+      ${r.sub ? `<button class="pill soft small" onclick="admExcluirAcesso('${a}')">🗑️ Excluir acesso</button>` : ''}
+      ${r.conta ? `<button class="pill soft small" onclick="admSenha('${a}')">🔑 Trocar senha</button>` : ''}
+      ${r.conta && r.email !== USER ? `<button class="pill soft small" onclick="admApagarConta('${a}')">❌ Apagar conta</button>` : ''}
+    </div></div>`; }).join('') : '<p class="hint">Nenhuma conta encontrada.</p>';
+}
+const ADM_PRAZOS = [['30','30 dias'],['7','7 dias'],['90','3 meses'],['365','1 ano'],['0','Sem prazo']];
+async function admSalvar(email, dias, bloquear){
+  const fim = !bloquear && +dias ? new Date(Date.now() + dias*864e5).toISOString() : null;
+  const { error } = await SB.from('assinaturas').upsert({ email, ativo: !bloquear, status: bloquear ? 'bloqueado' : 'manual',
+    produto_id: null, contrato_id: null, fim_periodo: fim, atualizado_em: new Date().toISOString() }, { onConflict: 'email' });
+  if(error) return toast('Erro: ' + error.message), false;
+  if(email === USER) await Auth.refresh();
+  return true;
+}
+async function admNovo(){
+  const email = $('admMail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Digite um e-mail válido.');
+  if(await admSalvar(email, $('admDias').value, false)){ toast('✅ Acesso liberado para ' + email); admLoad(); }
+}
+async function admEditar(a){
+  const email = decodeURIComponent(a);
+  const v = await askForm(`Acesso de ${email}`, [{id:'acao', label:'O que fazer', options:[['liberar','⭐ Liberar Premium'],['bloquear','🔒 Bloquear acesso']]},
+    {id:'dias', label:'Prazo (se liberar)', options:ADM_PRAZOS}], 'Salvar');
+  if(!v) return;
+  if(await admSalvar(email, v.dias, v.acao === 'bloquear')){ toast(v.acao === 'bloquear' ? '🔒 Acesso bloqueado' : '✅ Acesso liberado'); admLoad(); }
+}
+async function admExcluirAcesso(a){
+  const email = decodeURIComponent(a);
+  if(!(await ask(`Excluir o registro de acesso de ${email}? A pessoa volta ao plano gratuito (a conta e o progresso continuam). Se ela pagar de novo na Greenn, o acesso volta sozinho.`, 'Excluir acesso'))) return;
+  const { error } = await SB.from('assinaturas').delete().eq('email', email);
+  if(error) return toast('Erro: ' + error.message);
+  if(email === USER) await Auth.refresh();
+  toast('🗑️ Acesso excluído'); admLoad();
+}
+async function admSenha(a){
+  const email = decodeURIComponent(a);
+  const v = await askForm(`Nova senha para ${email}`, [{id:'pw', label:'Nova senha (mínimo 6 caracteres)', type:'text'}], 'Trocar senha');
+  if(!v) return;
+  if((v.pw || '').length < 6) return toast('A senha precisa ter pelo menos 6 caracteres.');
+  const { error } = await SB.rpc('admin_trocar_senha', { p_email: email, p_senha: v.pw });
+  toast(error ? 'Erro: ' + error.message : '🔑 Senha trocada. Envie a nova senha para o cliente.');
+}
+async function admApagarConta(a){
+  const email = decodeURIComponent(a);
+  if(!(await ask(`APAGAR a conta de ${email}? Some o login, o acesso e todo o progresso da criança. Isso não pode ser desfeito.`, 'Apagar conta'))) return;
+  const { error } = await SB.rpc('admin_excluir_conta', { p_email: email });
+  if(error) return toast('Erro: ' + error.message);
+  toast('Conta apagada'); admLoad();
+}
+// Janela com campos (as do navegador não funcionam em todo lugar)
+function askForm(title, fields, ok='Salvar'){
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<form class="dlg" role="dialog" aria-modal="true"><p></p>${fields.map(f => f.options
+      ? `<label class="fl">${f.label}<select name="${f.id}" style="width:100%">${f.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></label>`
+      : `<label class="fl">${f.label}<input name="${f.id}" type="${f.type||'text'}" autocomplete="off" style="width:100%"></label>`).join('')}
+      <div class="row"><button type="button" class="pill soft" data-v="0">Cancelar</button><button class="pill">${ok}</button></div></form>`;
+    d.querySelector('p').textContent = title;
+    const f = d.querySelector('form');
+    f.onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(new FormData(f)); d.remove(); res(v); };
+    d.onclick = e => { if(e.target === d || (e.target.dataset && e.target.dataset.v === '0')){ d.remove(); res(null); } };
+    document.body.appendChild(d);
+    const first = f.querySelector('input,select'); if(first) first.focus();
+  });
 }
 
 /* ===== Baixar o app (instalar na tela inicial) ===== */

@@ -63,6 +63,18 @@ Pais criam a conta no app  ──►  tocam em "Assinar"  ──►  pagam no ch
    Toda alteração enviada ao repositório (`git push`) atualiza o site em cerca de 1 minuto. Esse é o endereço que vai na página de obrigado da Greenn (com `#obrigado`) e no Supabase (Site URL).
 3. Teste: crie uma conta, assine com um cupom de 100% ou com o menor valor possível, toque em **"Já assinei, atualizar"** e veja o plano virar Premium.
 
+## Aba Admin (só para você)
+Na **Área dos pais**, a sua conta tem uma aba a mais: **🛠️ Admin**. Nela você:
+- vê todas as contas criadas, quem pagou, quem está no teste grátis e quem comprou mas ainda não criou a conta;
+- **dá acesso Premium** a qualquer e-mail, com prazo (7 dias, 30 dias, 3 meses, 1 ano ou sem prazo), mesmo antes de a pessoa criar a conta;
+- **altera** (libera ou bloqueia) e **exclui** acessos;
+- **troca a senha** de um cliente que esqueceu (depois envie a nova senha para ele);
+- **apaga a conta** de um cliente (some o login e o progresso; não tem volta).
+
+Segurança: quem é admin fica na tabela `admins` do Supabase (pelo id da conta). O banco confere isso em toda leitura e alteração, então ninguém mais consegue usar essas funções, mesmo mexendo no app. O SQL está em `supabase/admin.sql`. Para adicionar outro admin, rode no SQL Editor a última linha desse arquivo com o e-mail da pessoa (a conta precisa existir).
+
+Se a Greenn mandar um aviso depois de você alterar um acesso à mão, o aviso da Greenn vale (ex.: você bloqueou, mas o cliente pagou de novo: o acesso volta).
+
 ## O que cada status da Greenn faz
 | Status da assinatura | Acesso Premium |
 |---|---|
