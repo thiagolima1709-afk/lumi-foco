@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F6F2EA">
+<title>Lumi Foco</title>
+<style>
+:root{--bg:#F6F2EA;--ink:#2D3142;--muted:#6B6F80;--teal:#3E8E9E;--teal-d:#2C6B77;--t1:#FFE1B8;--t2:#CDEBD9;--t3:#D6E0F7;--t4:#F7D6E0;--r:24px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:16px 18px 48px;min-height:100vh}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:disabled{opacity:.45;cursor:default}
+h2{margin:8px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.top h2{font-size:22px;margin:0;flex:1;text-align:center}
+.ghost{width:56px;height:56px;border-radius:18px;background:#fff;font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.06);flex:none}
+.stars{background:#fff;border-radius:999px;padding:12px 16px;font-weight:800;font-size:20px;min-width:84px;text-align:center;flex:none}
+.stars.bump{animation:bump .5s}
+.hello{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.bubble{background:#fff;border-radius:22px;padding:14px 16px;font-size:20px;font-weight:700;flex:1;line-height:1.3}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{border-radius:var(--r);padding:20px 10px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.07);transition:transform .1s;text-align:center}
+.tile:active,.task:active,.pill:active{transform:scale(.97)}
+.tile span{font-size:52px;line-height:1}
+.tile small{font-size:15px;font-weight:700;color:var(--muted)}
+.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}.t4{background:var(--t4)}
+.wide{width:100%;margin-top:14px;padding:18px;border-radius:var(--r);background:#fff;font-size:19px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.lead{font-size:20px;font-weight:700;text-align:center;margin:14px 0;line-height:1.35}
+.hint{text-align:center;color:var(--muted);font-size:16px;line-height:1.4}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.pill{padding:14px 24px;border-radius:999px;background:var(--teal);color:#fff;font-size:19px;font-weight:800;min-height:60px;box-shadow:0 4px 0 var(--teal-d);transition:transform .1s}
+.pill.soft{background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.pill.big{font-size:22px;padding:18px 32px}
+.pill.small{font-size:16px;padding:10px 16px;min-height:48px}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.task{background:#fff;border-radius:20px;padding:16px 10px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:17px;font-weight:800;text-align:center;position:relative;border:3px solid transparent;transition:transform .1s}
+.task .em{font-size:44px;line-height:1}
+.task.done{background:#E3F4EA;border-color:#6CC48B}
+.task.done::after{content:'✔';position:absolute;top:8px;right:12px;font-size:22px;color:#3a9a5c}
+.progress{height:18px;background:#fff;border-radius:999px;overflow:hidden;margin:8px 0 16px}
+.progress i{display:block;height:100%;background:#6CC48B;border-radius:999px;transition:width .4s}
+.ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:10px auto}
+.ring svg{width:100%;height:100%}
+.track{fill:none;stroke:#fff;stroke-width:16}
+.arc{fill:none;stroke:var(--teal);stroke-width:16;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring-in{position:absolute;inset:0;display:grid;place-items:center}
+.simon{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(84vw,330px);margin:0 auto}
+.pad{aspect-ratio:1;border-radius:28px;opacity:.5;transition:opacity .1s,transform .1s}
+.pad.on{opacity:1;transform:scale(1.05)}
+.pad:disabled{opacity:.5}
+.pad.on:disabled{opacity:1}
+.stage{position:relative;height:320px;background:#fff;border-radius:var(--r);overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none}
+#gobj{position:absolute;font-size:72px;transform:translate(-50%,-50%);line-height:1}
+.pop{animation:pop .2s ease-out}
+.oc{aspect-ratio:1;background:var(--bg);border-radius:14px;line-height:1;display:grid;place-items:center;border:3px solid transparent;transition:transform .1s}
+.oc.ok{background:#E3F4EA;border-color:#6CC48B;transform:scale(1.08)}
+.oc.no,.nb.no{animation:shake .35s}
+.nb{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--t3);font-size:22px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.nb.ok{background:#6CC48B;color:#fff;opacity:.55}
+.nb:disabled{opacity:.55}
+@keyframes shake{25%{translate:-5px 0}75%{translate:5px 0}}
+.balloon{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 10%,#9fd3e0 11%,#5fb3c6);margin:30px auto 10px;transform:scale(.6);transition:transform 4s ease-in-out}
+.balloon.in{transform:scale(1.15)}
+.faces{display:flex;justify-content:space-between;gap:6px}
+.face{flex:1;background:#fff;border-radius:18px;padding:10px 2px;font-size:36px;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1}
+.face small{font-size:12px;font-weight:700;color:var(--muted);line-height:1.2}
+.mascot{position:relative;flex:none;animation:float 3s ease-in-out infinite}
+.mascot svg{display:block}
+.acc{position:absolute;left:50%;transform:translateX(-50%);line-height:1}
+.acc-top{top:0}
+.acc-eyes{top:38%}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.item{background:var(--bg);border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:15px;border:3px solid transparent}
+.item .em{font-size:34px;height:40px;line-height:40px}
+.item small{color:var(--muted)}
+.item.wear{border-color:var(--teal);background:#E5F2F4}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0}
+.card h3{margin:0 0 10px;font-size:18px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tab{padding:10px 14px;border-radius:999px;background:#fff;font-weight:800;font-size:15px;white-space:nowrap}
+.tab.on{background:var(--ink);color:#fff}
+.bars{display:flex;align-items:stretch;gap:8px;height:150px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted);gap:4px}
+.bw{flex:1;width:100%;display:flex;align-items:flex-end}
+.bw i{display:block;width:100%;background:var(--teal);border-radius:8px 8px 4px 4px;min-height:3px}
+.bar b{color:var(--ink);font-size:12px;height:14px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee;font-weight:600}
+.li:last-child{border:0}
+.acts{margin-left:auto;display:flex;gap:6px}
+.x{background:#f3f3f3;border-radius:12px;width:42px;height:42px;font-size:16px}
+input,select{font:inherit;padding:12px;border-radius:14px;border:2px solid #e2ded5;background:#fff;font-size:17px;min-height:50px;color:var(--ink)}
+label{font-weight:700}
+.form{display:flex;gap:8px;flex-wrap:wrap}
+.form input[type=text],.form input[type=password]{flex:1;min-width:140px}
+.form input[type=number]{width:100px}
+.switch{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+.switch input{width:26px;height:26px;min-height:0}
+.note{background:#FFF6DD;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600}
+.tips li{margin:8px 0;line-height:1.45}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:10}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.cf{position:absolute;top:-40px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes bump{50%{transform:scale(1.2)}}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+.brand{font-size:34px;margin:6px 0 0}
+.fl{display:block;margin:12px 0}
+.fl input{display:block;width:100%;margin-top:6px}
+.err{color:#B3261E;font-weight:700;min-height:1.2em;margin:8px 0}
+.link{color:var(--teal);font-weight:800;text-decoration:underline;padding:8px;font-size:16px}
+.seg{margin-bottom:4px}.seg .tab{flex:1;background:var(--bg)}.seg .tab.on{background:var(--ink)}
+.planline{margin:0 0 8px;text-align:center;color:var(--muted);font-size:14px}
+.badge{background:var(--bg);border-radius:999px;padding:4px 10px;font-size:14px;color:var(--ink)}
+.badge.prem{background:#FFF1B8}
+.muted{color:var(--muted)}
+.sum{line-height:1.55;font-size:16px;margin:0 0 6px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px}
+.kpi{background:#fff;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.kpi span{color:var(--muted);font-weight:700}
+.kpi b{font-size:26px}
+.up{color:#2E8B57;font-weight:800}.down{color:var(--muted);font-weight:800}
+.meter{display:block;height:8px;background:var(--bg);border-radius:9px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:#6CC48B;border-radius:9px}
+.gs{padding:6px 0 10px;border-bottom:1px solid #eee}.gs:last-child{border:0}
+.gsb{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.spark{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:6px}
+.spark i{flex:1;max-width:18px;background:#9DB6EC;border-radius:4px}
+.bars.many{gap:3px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px}
+.plan{position:relative;border:2px solid #e2ded5;border-radius:18px;padding:18px 10px 14px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.plan.cur{border-color:var(--teal);background:#E5F2F4}
+.price{font-size:24px;font-weight:800}.price small{font-size:14px;color:var(--muted)}
+.tag{position:absolute;top:-12px;background:#F7C548;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+@media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:#fff}.tabs,.ghost,.noprint,.planline{display:none!important}.card,.kpi{break-inside:avoid;border:1px solid #ddd}#fx{display:none}}
+.modal{position:fixed;inset:0;background:rgba(45,49,66,.45);display:grid;place-items:center;z-index:20;padding:20px}
+.dlg{background:#fff;border-radius:22px;padding:20px;max-width:380px;width:100%}
+.dlg p{font-size:18px;font-weight:700;margin:0 0 6px;text-align:center;line-height:1.4}
+body.calm *:not(.balloon){animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fx"></div>
+<script>
+/* ===== Dados e armazenamento (tudo local, no aparelho) ===== */
+const KEY = 'lumi-foco-v1';
+const DEF = {
+  pin: null, childName: '', stars: 0,
+  routine: [
+    {id:1, emoji:'🪥', text:'Escovar os dentes'},
+    {id:2, emoji:'👕', text:'Me vestir'},
+    {id:3, emoji:'🥣', text:'Tomar café'},
+    {id:4, emoji:'🎒', text:'Arrumar a mochila'},
+    {id:5, emoji:'📚', text:'Fazer a lição'},
+    {id:6, emoji:'🌙', text:'Hora de dormir'}
+  ],
+  doneByDate:{}, focusLog:{}, tasksLog:{}, moods:[], usage:{}, bonusDate:null,
+  owned:['nada'], wearing:'nada',
+  rewards:[{id:1, text:'30 min de videogame', cost:20}, {id:2, text:'Escolher o filme da família', cost:30}],
+  redeemed:[],
+  simonLen:2, simonBest:2, gngSpeed:1100, oddSize:3, numN:5, numBest:0, starLog:{}, gameLog:[],
+  settings:{voice:true, sound:true, reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, limit:0}
+};
+/* Armazenamento local com reserva em memória (se o navegador bloquear o localStorage) */
+const MEM = {};
+function lsGet(k){ try{ const v = localStorage.getItem(k); if(v !== null) return JSON.parse(v); }catch(e){} return k in MEM ? JSON.parse(MEM[k]) : null; }
+function lsSet(k, v){ MEM[k] = JSON.stringify(v); try{ localStorage.setItem(k, MEM[k]); }catch(e){} }
+function lsDel(k){ delete MEM[k]; try{ localStorage.removeItem(k); }catch(e){} }
+
+let USER = null;                       // e-mail da conta conectada
+const dataKey = () => KEY + ':' + USER; // cada conta tem os seus dados
+function load(){
+  const s = USER ? lsGet(dataKey()) : null;
+  if(!s) return structuredClone(DEF);
+  return Object.assign(structuredClone(DEF), s, {settings:Object.assign({}, DEF.settings, s.settings||{})});
+}
+let S = structuredClone(DEF);
+function save(){ if(USER) lsSet(dataKey(), S); if(CLOUD) CloudAuth.push(); }
+
+/* ===== Contas e assinatura =====
+   Dois modos:
+   1) DEMONSTRAÇÃO (padrão, backend vazio): contas salvas só neste aparelho, sem cobrança.
+   2) NUVEM (venda real): login pelo Supabase e assinatura vendida pela Greenn.
+      A Greenn avisa o servidor (webhook) a cada pagamento/cancelamento, e o app
+      libera o Premium para o e-mail que comprou. Passo a passo no LEIA-ME.md. */
+const CONFIG = {
+  trialDays: 7,
+  backend: {            // preencha para ligar o modo NUVEM
+    supabaseUrl: '',    // ex.: https://xxxx.supabase.co
+    supabaseAnonKey: '' // chave "anon public" do projeto (pode ficar no app)
+  },
+  plans: [   // preços de exemplo: use os mesmos valores das ofertas criadas na Greenn
+    {id:'mensal', name:'Mensal', price:'R$ 19,90', per:'/mês', checkout:''},  // link do checkout Greenn da oferta mensal
+    {id:'anual',  name:'Anual',  price:'R$ 149,90', per:'/ano', tag:'Economize 37%', checkout:''}  // link da oferta anual
+  ],
+  benefits: ['Os 4 jogos com dificuldade automática (inclui Ache o diferente e Siga os números)', 'Relatório de 30 dias para acompanhar a evolução', 'Todos os recursos de rotina, foco e calma']
+};
+const ACC_KEY = 'lumi-contas', SES_KEY = 'lumi-sessao';
+async function hashPw(pw, salt){
+  const data = new TextEncoder().encode(salt + ':' + pw);
+  if(window.crypto && crypto.subtle){
+    try{ const h = await crypto.subtle.digest('SHA-256', data); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2,'0')).join(''); }catch(e){}
+  }
+  let h = 5381; for(const b of data) h = ((h << 5) + h + b) | 0; return 'x' + (h >>> 0).toString(16);
+}
+const CLOUD = !!(CONFIG.backend.supabaseUrl && CONFIG.backend.supabaseAnonKey);
+
+/* Conta de teste (só no modo demonstração), já com 14 dias de dados de exemplo */
+const DEMO = {email:'demo@lumifoco.test', pw:'lumi1234', pin:'1234', child:'Bia'};
+async function ensureDemo(){
+  const a = DemoAuth.accounts();
+  if(a[DEMO.email]) return;
+  const salt = 'demo';
+  a[DEMO.email] = {name:'Conta de teste', salt, hash: await hashPw(DEMO.pw, salt), plan:'trial', trialEnd: Date.now() + CONFIG.trialDays*864e5, created: Date.now()};
+  lsSet(ACC_KEY, a);
+  const s = structuredClone(DEF);
+  s.pin = DEMO.pin; s.childName = DEMO.child; s.stars = 38; s.settings.voice = true;
+  s.owned = ['nada','laco','oculos']; s.wearing = 'laco';
+  for(let i = 13; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i); const k = key(d);
+    if(i === 9) continue; // um dia sem uso, como na vida real
+    const growth = i < 7 ? 1 : 0;
+    s.focusLog[k] = 5 + growth*5 + (i % 3)*5;
+    const n = Math.min(6, 2 + growth + (i % 4));
+    s.doneByDate[k] = s.routine.slice(0, n).map(t => t.id); s.tasksLog[k] = n;
+    s.starLog[k] = n + 3;
+    s.gameLog.push({d:k, t:+d, g:'simon', score: i < 7 ? 75 : 50, lvl: i < 7 ? 4 : 3});
+    s.gameLog.push({d:k, t:+d, g:'gng', score: 60 + (13 - i)*2, lvl: 1100 - (13 - i)*20});
+    if(i % 2 === 0) s.gameLog.push({d:k, t:+d, g:'odd', score: 62 + (13 - i)*2, lvl: 4});
+    if(i % 3 === 0) s.moods.push({d: d.toISOString(), m: i % 6 === 0 ? 0 : 1});
+  }
+  s.moods.push({d: new Date().toISOString(), m: 2});
+  s.simonLen = 4; s.simonBest = 5; s.gngSpeed = 840; s.oddSize = 4;
+  s.redeemed.push({text:'30 min de videogame', cost:20, d: new Date(Date.now() - 3*864e5).toISOString()});
+  lsSet('lumi-foco-v1:' + DEMO.email, s);
+}
+async function demoLogin(){ await ensureDemo(); await Auth.signIn(DEMO.email, DEMO.pw); greeted = false; applySettings(); go('home'); }
+
+/* Janela de confirmação própria (as do navegador não funcionam em todo lugar) */
+function ask(msg, ok='Confirmar'){
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p></p><div class="row"><button class="pill soft" data-v="0">Cancelar</button><button class="pill" data-v="1"></button></div></div>`;
+    d.querySelector('p').textContent = msg; d.querySelector('[data-v="1"]').textContent = ok;
+    d.onclick = e => { const v = e.target.dataset ? e.target.dataset.v : undefined; if(v !== undefined || e.target === d){ d.remove(); res(v === '1'); } };
+    document.body.appendChild(d); d.querySelector('[data-v="1"]').focus();
+  });
+}
+
+/* ----- Modo NUVEM: Supabase (login + dados) e assinatura vendida pela Greenn ----- */
+let SB = null, CU = null, SUB = null, pushT = null, RECOVERY = false, READY = false;
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+function traduz(e){
+  const m = ((e && e.message) || '').toLowerCase();
+  if(m.includes('invalid login')) return 'E-mail ou senha incorretos.';
+  if(m.includes('not confirmed')) return 'Confirme seu e-mail pelo link que enviamos e tente de novo.';
+  if(m.includes('already registered')) return 'Já existe uma conta com este e-mail. Toque em "Entrar".';
+  if(m.includes('password')) return 'A senha precisa ter pelo menos 6 caracteres.';
+  return 'Não foi possível conectar. Verifique a internet e tente de novo.';
+}
+const appUrl = () => location.origin + location.pathname;
+const CloudAuth = {
+  async init(){
+    await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+    SB = supabase.createClient(CONFIG.backend.supabaseUrl, CONFIG.backend.supabaseAnonKey);
+    SB.auth.onAuthStateChange(ev => { if(ev === 'PASSWORD_RECOVERY'){ RECOVERY = true; if(READY) newPassword(); } });
+    const { data } = await SB.auth.getSession();
+    if(data.session) await this.begin(data.session.user);
+  },
+  async begin(u){
+    CU = u; USER = u.email.toLowerCase(); S = load();   // cópia local primeiro (abre rápido)
+    await this.refresh();
+    const { data } = await SB.from('progresso').select('dados').eq('user_id', u.id).maybeSingle();
+    if(data && data.dados){ const c = data.dados; S = Object.assign(structuredClone(DEF), c, {settings:Object.assign({}, DEF.settings, c.settings||{})}); lsSet(dataKey(), S); }
+  },
+  async refresh(){   // lê a assinatura que o webhook da Greenn gravou para este e-mail
+    const { data } = await SB.from('assinaturas').select('ativo,status,fim_periodo').eq('email', USER).maybeSingle();
+    SUB = data || null;
+  },
+  async signUp(name, email, pw){
+    const { data, error } = await SB.auth.signUp({ email, password: pw, options: { data: { name }, emailRedirectTo: appUrl() } });
+    if(error) throw traduz(error);
+    if(!data.session) throw 'Enviamos um e-mail de confirmação. Abra o link e depois toque em "Entrar".';
+    await this.begin(data.user);
+  },
+  async signIn(email, pw){
+    const { data, error } = await SB.auth.signInWithPassword({ email, password: pw });
+    if(error) throw traduz(error);
+    await this.begin(data.user);
+  },
+  async reset(email){ const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: appUrl() }); if(error) throw traduz(error); },
+  signOut(){ SB.auth.signOut(); CU = null; SUB = null; USER = null; S = structuredClone(DEF); },
+  user(){
+    if(!CU) return null;
+    const trialEnd = (Date.parse(CU.created_at) || Date.now()) + CONFIG.trialDays*864e5;
+    return { name: (CU.user_metadata || {}).name || '', plan: SUB && SUB.ativo ? 'premium' : (Date.now() < trialEnd ? 'trial' : 'free'), trialEnd, planName: '' };
+  },
+  push(){   // envia o progresso para a nuvem (pais veem em qualquer aparelho)
+    if(!CU) return;
+    clearTimeout(pushT);
+    pushT = setTimeout(() => SB.from('progresso').upsert({ user_id: CU.id, dados: S, atualizado_em: new Date().toISOString() }).then(() => {}), 5000);
+  }
+};
+
+const DemoAuth = {
+  accounts(){ return lsGet(ACC_KEY) || {}; },
+  async signUp(name, email, pw){
+    const a = this.accounts();
+    if(a[email]) throw 'Já existe uma conta com este e-mail. Toque em "Entrar".';
+    const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    a[email] = {name, salt, hash: await hashPw(pw, salt), plan:'trial', trialEnd: Date.now() + CONFIG.trialDays*864e5, created: Date.now()};
+    lsSet(ACC_KEY, a); this.start(email);
+  },
+  async signIn(email, pw){
+    const u = this.accounts()[email];
+    if(!u || u.hash !== await hashPw(pw, u.salt)) throw 'E-mail ou senha incorretos.';
+    this.start(email);
+  },
+  start(email){ lsSet(SES_KEY, email); USER = email; S = load(); },
+  signOut(){ lsSet(SES_KEY, null); USER = null; S = structuredClone(DEF); },
+  user(){ return USER ? this.accounts()[USER] : null; },
+  update(p){ const a = this.accounts(); Object.assign(a[USER], p); lsSet(ACC_KEY, a); }
+};
+const Auth = CLOUD ? CloudAuth : DemoAuth;
+function planStatus(){
+  const u = Auth.user();
+  if(!u) return {premium:false, label:'—'};
+  if(u.plan === 'premium') return {premium:true, label:'Premium ' + (u.planName||'')};
+  if(u.plan === 'trial' && Date.now() < u.trialEnd){ const d = Math.ceil((u.trialEnd - Date.now())/864e5); return {premium:true, trial:true, label:`Teste grátis: ${d} dia${d>1?'s':''}`}; }
+  return {premium:false, label:'Gratuito'};
+}
+const isPremium = () => planStatus().premium;
+
+/* ===== Utilidades ===== */
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const today = () => new Date().toLocaleDateString('sv');
+const rand = a => a[Math.floor(Math.random()*a.length)];
+const key = d => d.toLocaleDateString('sv');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let timers = [], G = {}, F = null, mode = 'child', greeted = false;
+function T(fn, ms){ const t = setTimeout(fn, ms); timers.push(t); return t; }
+function I(fn, ms){ const t = setInterval(fn, ms); timers.push(t); return t; }
+function clearAll(){
+  timers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  timers = []; G = {};
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+}
+function view(html){ $('app').innerHTML = html; window.scrollTo(0,0); }
+function toast(t){ const e = document.createElement('div'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(), 2200); }
+
+const PRAISE = ['Muito bem!','Mandou bem!','Isso aí!','Você conseguiu!','Que orgulho!','Arrasou!'];
+const BREAKS = ['Pule 10 vezes como um sapo 🐸','Estique os braços bem alto até o céu 🙆','Beba um copo de água 💧','Dance uma música 💃','Gire os ombros 5 vezes 🔄','Marche no lugar contando até 20 🥁','Faça 5 polichinelos ⭐'];
+const EMOJIS = ['🪥','👕','🥣','🎒','📚','✏️','📖','🧸','🛁','🚿','🍎','💧','🐶','🛏️','🌙','🧹','🎹','⚽','🍽️','👟'];
+const ACC = [
+  {id:'nada',  e:'',   n:'Nada',    c:0,  pos:'top'},
+  {id:'laco',  e:'🎀', n:'Laço',    c:5,  pos:'top'},
+  {id:'flor',  e:'🌸', n:'Flor',    c:5,  pos:'top'},
+  {id:'oculos',e:'🕶️', n:'Óculos',  c:8,  pos:'eyes'},
+  {id:'bone',  e:'🧢', n:'Boné',    c:10, pos:'top'},
+  {id:'chapeu',e:'🎩', n:'Cartola', c:12, pos:'top'},
+  {id:'coroa', e:'👑', n:'Coroa',   c:15, pos:'top'},
+  {id:'festa', e:'🥳', n:'Festa',   c:20, pos:'eyes'},
+  {id:'arco',  e:'🌈', n:'Arco-íris',c:25,pos:'top'}
+];
+const MOODS = [
+  ['😄','Muito feliz','Que alegria! Guarde esse sentimento gostoso.'],
+  ['🙂','Bem','Que bom! Vamos continuar assim.'],
+  ['😐','Mais ou menos','Tudo bem se sentir assim. Que tal respirar com o balão?'],
+  ['😟','Preocupado','Respirar devagar ajuda. Se quiser, converse com um adulto.'],
+  ['😡','Bravo','Tudo bem ficar bravo. Vamos respirar juntos para acalmar.']
+];
+const PADS = [{c:'#EF6F6C',f:330,n:'vermelho'},{c:'#4FA3D9',f:392,n:'azul'},{c:'#6CC48B',f:262,n:'verde'},{c:'#F7C548',f:523,n:'amarelo'}];
+
+/* ===== Voz e som ===== */
+function say(t){
+  if(!S.settings.voice || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?]/gu, ''));
+  u.lang = 'pt-BR'; u.rate = .95; u.pitch = 1.15;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+  if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+let AC;
+function tone(f, d=.25){
+  if(!S.settings.sound) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(.22, t+.02);
+    g.gain.exponentialRampToValueAtTime(.0001, t+d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.05);
+  }catch(e){}
+}
+function chime(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.3), i*130)); }
+
+/* ===== Efeitos ===== */
+function confetti(n=24){
+  if(S.settings.reduceMotion) return;
+  const fx = $('fx');
+  for(let i=0;i<n;i++){
+    const s = document.createElement('span');
+    s.className='cf'; s.textContent=['⭐','✨','🎉','💛'][i%4];
+    s.style.left = Math.random()*100+'vw';
+    s.style.animationDelay = Math.random()*.4+'s';
+    s.style.fontSize = (16+Math.random()*16)+'px';
+    fx.appendChild(s); setTimeout(()=>s.remove(), 2200);
+  }
+}
+function earn(n){ S.stars = Math.max(0, S.stars+n); const d = today(); S.starLog[d] = Math.max(0, (S.starLog[d]||0)+n); }
+function logGame(g, score, lvl){ S.gameLog.push({d:today(), t:Date.now(), g, score:Math.round(score), lvl}); S.gameLog = S.gameLog.slice(-500); }
+function addStars(n){
+  earn(n); save();
+  document.querySelectorAll('.stars').forEach(e => { e.textContent='⭐ '+S.stars; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); });
+}
+function applySettings(){ document.body.classList.toggle('calm', !!S.settings.reduceMotion); }
+
+/* ===== Mascote original: Lumi, a vaga-lume ===== */
+function mascot(size=120){
+  const a = ACC.find(x => x.id===S.wearing);
+  return `<div class="mascot" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.3)}px" aria-hidden="true">
+  <svg viewBox="0 0 120 120" width="${size}" height="${size}">
+    <ellipse cx="30" cy="52" rx="20" ry="12" fill="#CFE8F5" opacity=".95" transform="rotate(-25 30 52)"/>
+    <ellipse cx="90" cy="52" rx="20" ry="12" fill="#CFE8F5" opacity=".95" transform="rotate(25 90 52)"/>
+    <path d="M52 36 Q48 24 41 19" stroke="#2D3142" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M68 36 Q72 24 79 19" stroke="#2D3142" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="41" cy="19" r="4" fill="#FFB703"/><circle cx="79" cy="19" r="4" fill="#FFB703"/>
+    <circle cx="60" cy="70" r="36" fill="#FFD166"/>
+    <ellipse cx="60" cy="92" rx="20" ry="11" fill="#FFF1B8" opacity=".9"/>
+    <circle cx="47" cy="64" r="6" fill="#2D3142"/><circle cx="73" cy="64" r="6" fill="#2D3142"/>
+    <circle cx="49" cy="62" r="2" fill="#fff"/><circle cx="75" cy="62" r="2" fill="#fff"/>
+    <circle cx="39" cy="77" r="5" fill="#F4A3A3" opacity=".6"/><circle cx="81" cy="77" r="5" fill="#F4A3A3" opacity=".6"/>
+    <path d="M51 78 Q60 87 69 78" stroke="#2D3142" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>${a && a.e ? `<span class="acc acc-${a.pos}">${a.e}</span>` : ''}</div>`;
+}
+function backBar(title){
+  return `<header class="top"><button class="ghost" onclick="go('home')" aria-label="Voltar">⬅️</button><h2>${title}</h2><div class="stars">⭐ ${S.stars}</div></header>`;
+}
+
+/* ===== Navegação ===== */
+const SCREENS = {home, routine, focus, games, simon, gng, odd, nums, calm, rewards};
+function go(name){
+  clearAll(); mode = 'child';
+  if(!USER) return login('in');
+  if(!S.pin) return setup();
+  if(isLocked()) return lock();
+  if((name === 'odd' || name === 'nums') && !isPremium()) name = 'games';
+  SCREENS[name]();
+}
+
+/* ===== Tela inicial ===== */
+function home(){
+  const name = S.childName ? `, ${esc(S.childName)}` : '';
+  const done = doneList().length, total = S.routine.length;
+  view(`<header class="top"><button class="ghost" onclick="openParents()" aria-label="Área dos pais">👨‍👩‍👧</button><div class="stars">⭐ ${S.stars}</div></header>
+  <section class="hello">${mascot(110)}<div class="bubble">Oi${name}! Eu sou a Lumi. O que vamos fazer agora?</div></section>
+  <div class="grid">
+    <button class="tile t1" onclick="go('routine')"><span>📋</span>Minha rotina<small>${done} de ${total}</small></button>
+    <button class="tile t2" onclick="go('focus')"><span>⏳</span>Hora do foco</button>
+    <button class="tile t3" onclick="go('games')"><span>🎮</span>Jogos</button>
+    <button class="tile t4" onclick="go('calm')"><span>🫧</span>Cantinho da calma</button>
+  </div>
+  <button class="wide" onclick="go('rewards')">🎁 Prêmios e roupas da Lumi</button>`);
+  if(!greeted){ greeted = true; say(`Oi${S.childName?', '+S.childName:''}! O que vamos fazer agora?`); }
+}
+
+/* ===== Rotina visual ===== */
+function doneList(){
+  const d = today();
+  if(!S.doneByDate[d]){ // guarda histórico de 90 dias para o relatório dos pais
+    S.doneByDate[d] = [];
+    const lim = key(new Date(Date.now() - 90*864e5));
+    for(const k in S.doneByDate) if(k < lim) delete S.doneByDate[k];
+  }
+  return S.doneByDate[d];
+}
+function routine(silent){
+  const done = doneList();
+  const pct = S.routine.length ? Math.round(done.length/S.routine.length*100) : 0;
+  view(backBar('Minha rotina') + `<div class="progress"><i style="width:${pct}%"></i></div>
+  ${S.routine.length ? `<div class="cards">${S.routine.map(t => `<button class="task ${done.includes(t.id)?'done':''}" onclick="toggleTask(${t.id})"><span class="em">${t.emoji}</span>${esc(t.text)}</button>`).join('')}</div>`
+    : `<p class="lead">Nenhuma tarefa ainda. Peça a um adulto para criar sua rotina!</p>`}
+  <p class="hint">Toque na tarefa quando terminar.</p>`);
+  if(!silent) say('Toque na tarefa quando terminar');
+}
+function toggleTask(id){
+  const done = doneList(), i = done.indexOf(id), d = today();
+  if(i >= 0){
+    done.splice(i,1); S.tasksLog[d] = Math.max(0,(S.tasksLog[d]||0)-1); earn(-1);
+  } else {
+    done.push(id); S.tasksLog[d] = (S.tasksLog[d]||0)+1; earn(1);
+    tone(523,.15); setTimeout(()=>tone(784,.2),120);
+    if(done.length === S.routine.length && S.bonusDate !== d){
+      S.bonusDate = d; earn(5); confetti(40); chime();
+      say('Uau! Você terminou toda a rotina! Ganhou 5 estrelas de bônus!');
+      setTimeout(()=>toast('Rotina completa! +5 ⭐ de bônus'), 300);
+    } else { confetti(14); say(rand(PRAISE)); }
+  }
+  save(); routine(true);
+}
+
+/* ===== Hora do foco ===== */
+function focus(){
+  view(backBar('Hora do foco') + `<section class="center">${mascot(120)}</section>
+  <p class="lead">Quanto tempo você vai focar?</p>
+  <div class="row">${[5,10,15].map(m => `<button class="pill big" onclick="startFocus(${m})">${m} min</button>`).join('')}</div>
+  <p class="hint">Dica: deixe na mesa só o material da tarefa. 📚</p>`);
+  say('Quanto tempo você vai focar?');
+}
+function startFocus(min){
+  clearAll();
+  F = {min, total:min*60, left:min*60, paused:false};
+  const C = 2*Math.PI*90;
+  view(backBar('Hora do foco') + `<div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" class="track"/><circle id="arc" cx="100" cy="100" r="90" class="arc" stroke-dasharray="${C}" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><div class="ring-in">${mascot(100)}</div></div>
+  <p class="lead" id="fmsg">Foco na tarefa! A Lumi está com você.</p>
+  <div class="row"><button class="pill" id="pbtn" onclick="togglePause()">⏸️ Pausar</button><button class="pill soft" onclick="go('focus')">Parar</button></div>
+  <p class="hint">A barra vai diminuindo. Quando acabar, tem pausa!</p>`);
+  say('Hora de focar! A Lumi está com você.');
+  I(() => {
+    if(F.paused) return;
+    F.left--;
+    const a = $('arc'); if(!a) return;
+    a.style.strokeDashoffset = C*(1 - F.left/F.total);
+    if(F.left === Math.floor(F.total/2)) $('fmsg').textContent = 'Metade do caminho! Continue assim 💪';
+    if(F.left <= 0) finishFocus();
+  }, 1000);
+}
+function togglePause(){
+  F.paused = !F.paused;
+  $('pbtn').textContent = F.paused ? '▶️ Continuar' : '⏸️ Pausar';
+  $('fmsg').textContent = F.paused ? 'Pausado. Volte quando estiver pronto(a).' : 'Foco na tarefa! A Lumi está com você.';
+}
+function finishFocus(){
+  clearAll();
+  const d = today(); S.focusLog[d] = (S.focusLog[d]||0) + F.min;
+  const g = Math.ceil(F.min/5); earn(g); save();
+  chime(); confetti(40);
+  const b = rand(BREAKS);
+  view(backBar('Hora do foco') + `<section class="center">${mascot(130)}<p class="lead">Parabéns! Você focou ${F.min} minutos!<br>+${g} ⭐</p></section>
+  <div class="card center"><h3>🤸 Pausa ativa</h3><p class="lead" style="margin:4px 0">${b}</p></div>
+  <div class="row"><button class="pill" onclick="go('focus')">Focar de novo</button><button class="pill soft" onclick="go('home')">Início</button></div>`);
+  say(`Parabéns! Você focou ${F.min} minutos! Agora, pausa ativa: ${b}`);
+}
+
+/* ===== Jogos ===== */
+function games(){
+  view(backBar('Jogos') + `<div class="grid">
+    <button class="tile t3" onclick="go('simon')"><span>🎨</span>Memória das cores<small>Nível ${S.simonLen}</small></button>
+    <button class="tile t1" onclick="go('gng')"><span>⭐</span>Pega-estrela<small>Toque só na estrela</small></button>
+    ${gameTile('odd', 't2', '🔍', 'Ache o diferente', `Grade ${S.oddSize}×${S.oddSize}`)}
+    ${gameTile('nums', 't4', '🔢', 'Siga os números', `Até ${S.numN}`)}
+  </div><p class="hint">Jogos rapidinhos, de 2 a 5 minutos.</p>`);
+  say('Escolha um jogo');
+}
+
+function gameTile(id, cls, em, name, sub){
+  const p = isPremium();
+  return `<button class="tile ${cls}" onclick="${p ? `go('${id}')` : 'lockedGame()'}"><span>${em}</span>${name}<small>${p ? sub : '🔒 Premium'}</small></button>`;
+}
+function lockedGame(){ say('Este jogo é especial. Peça para um adulto liberar!'); toast('🔒 Peça para um adulto liberar'); }
+
+/* Memória das cores: memória de trabalho */
+function simon(){
+  view(backBar('Memória das cores') + `<p class="lead" id="smsg">Observe a sequência e repita!</p>
+  <div class="simon">${PADS.map((p,i) => `<button class="pad" id="pad${i}" style="background:${p.c}" onclick="padTap(${i})" disabled aria-label="${p.n}"></button>`).join('')}</div>
+  <div class="row"><button class="pill big" id="sbtn" onclick="simonRound()">▶️ Começar</button></div>
+  <p class="hint">Nível <b id="slv">${S.simonLen}</b> · Melhor: ${S.simonBest}</p>`);
+  say('Observe a sequência de cores e depois repita');
+}
+const smsg = t => { const e = $('smsg'); if(e) e.textContent = t; };
+function setPads(on){ PADS.forEach((_,i) => { const p = $('pad'+i); if(p) p.disabled = !on; }); }
+async function flash(i, ms){ const p = $('pad'+i); if(!p) return; p.classList.add('on'); tone(PADS[i].f, ms/1000); await wait(ms); p.classList.remove('on'); }
+async function simonRound(){
+  $('sbtn').style.visibility = 'hidden';
+  const run = {};
+  G = {seq:Array.from({length:S.simonLen}, () => Math.floor(Math.random()*4)), pos:0, input:false, run};
+  setPads(false); smsg('Observe... 👀');
+  await wait(700);
+  for(const i of G.seq){ if(G.run !== run) return; await flash(i, 550); await wait(220); }
+  if(G.run !== run) return;
+  smsg('Sua vez! 👆'); G.input = true; setPads(true);
+}
+function padTap(i){
+  if(!G.input) return;
+  flash(i, 220);
+  if(i !== G.seq[G.pos]){
+    G.input = false; setPads(false);
+    logGame('simon', 0, S.simonLen);
+    S.simonLen = Math.max(2, S.simonLen-1); save();
+    smsg('Quase! Vamos tentar de novo 💪'); say('Quase! Vamos tentar de novo');
+    return showS('🔁 Tentar de novo');
+  }
+  G.pos++;
+  if(G.pos === G.seq.length){
+    G.input = false; setPads(false);
+    logGame('simon', 100, S.simonLen);
+    S.simonBest = Math.max(S.simonBest, S.simonLen);
+    S.simonLen = Math.min(10, S.simonLen+1);
+    addStars(1); smsg('Isso aí! +1 ⭐'); say(rand(PRAISE)); confetti(12);
+    showS('▶️ Próximo');
+  }
+}
+function showS(t){ const b = $('sbtn'); if(b){ b.textContent = t; b.style.visibility = 'visible'; } const l = $('slv'); if(l) l.textContent = S.simonLen; }
+
+/* Pega-estrela: controle inibitório (toque/espere) */
+function gng(){
+  view(backBar('Pega-estrela') + `<p class="lead">Toque só na ⭐ estrela!<br>Na nuvem 🌧️, espere.</p>
+  <div class="stage" id="stage" onpointerdown="gngTap()"><span id="gobj"></span></div>
+  <div class="row"><button class="pill big" id="gbtn" onclick="gngStart()">▶️ Começar</button></div>`);
+  say('Toque só quando aparecer a estrela. Na nuvem, espere.');
+}
+function gngStart(){ $('gbtn').style.visibility = 'hidden'; G = {n:0, total:20, hits:0, miss:0, fa:0, nos:0, cur:null}; T(gngNext, 800); }
+function gngNext(){
+  const o = $('gobj'); if(!o) return;
+  if(G.n >= G.total) return gngEnd();
+  G.n++; G.cur = Math.random() < .7 ? 'go' : 'no'; if(G.cur === 'no') G.nos++;
+  G.tapped = false;
+  o.textContent = G.cur === 'go' ? '⭐' : '🌧️';
+  o.style.left = (18+Math.random()*64)+'%'; o.style.top = (22+Math.random()*56)+'%';
+  o.classList.remove('pop'); void o.offsetWidth; o.classList.add('pop');
+  T(() => {
+    if(G.cur === 'go' && !G.tapped) G.miss++;
+    o.textContent = ''; G.cur = null;
+    T(gngNext, 350+Math.random()*400);
+  }, S.gngSpeed);
+}
+function gngTap(){
+  if(!G.cur || G.tapped) return;
+  G.tapped = true;
+  if(G.cur === 'go'){ G.hits++; tone(784,.12); $('gobj').textContent = '✨'; }
+  else { G.fa++; tone(196,.25); $('gobj').textContent = '💦'; }
+}
+function gngEnd(){
+  const waited = G.nos - G.fa, acc = (G.hits + waited)/G.total;
+  logGame('gng', acc*100, S.gngSpeed);
+  if(acc >= .85) S.gngSpeed = Math.max(550, S.gngSpeed-100);
+  else if(acc < .6) S.gngSpeed = Math.min(1500, S.gngSpeed+150);
+  const g = Math.max(1, Math.round(acc*5));
+  addStars(g); confetti(30); chime();
+  const t = `Você pegou ${G.hits} estrelas e esperou certinho ${waited} vezes!`;
+  $('stage').innerHTML = `<div class="center" style="padding:40px 16px"><div style="font-size:64px">🏆</div><p class="lead">${t}<br>+${g} ⭐</p></div>`;
+  say(t);
+  const b = $('gbtn'); b.textContent = '🔁 Jogar de novo'; b.style.visibility = 'visible'; b.onclick = () => go('gng');
+}
+
+/* Ache o diferente: atenção seletiva / busca visual */
+const ODD_PAIRS = [['🐶','🐱'],['🍎','🍅'],['🐟','🐠'],['🌸','🌺'],['🚗','🚕'],['🍪','🍩'],['⚽','🏀'],['🐸','🐢'],['🌞','🌝'],['🍓','🍒'],['😀','😃'],['🐻','🐨'],['🌲','🌳'],['🦋','🐝'],['⭐','🌟']];
+function odd(){
+  view(backBar('Ache o diferente') + `<p class="lead" id="omsg">Encontre o desenho diferente!</p>
+  <div class="stage" id="ostage" style="height:auto;min-height:320px;padding:14px;cursor:default"></div>
+  <div class="row"><button class="pill big" id="obtn" onclick="oddStart()">▶️ Começar</button></div>
+  <p class="hint">Rodada <b id="oround">0</b> de 8</p>`);
+  say('Encontre o desenho diferente!');
+}
+function oddStart(){ $('obtn').style.visibility = 'hidden'; G = {r:0, total:8, first:0, wrong:false}; oddNext(); }
+function oddNext(){
+  const st = $('ostage'); if(!st) return;
+  if(G.r >= G.total) return oddEnd();
+  G.r++; G.wrong = false; $('oround').textContent = G.r;
+  const n = S.oddSize, cells = n*n;
+  // Níveis maiores usam pares mais parecidos (fim da lista)
+  const pool = ODD_PAIRS.slice(n >= 5 ? 6 : 0, n >= 5 ? ODD_PAIRS.length : 10);
+  let [a,b] = rand(pool); if(Math.random() < .5) [a,b] = [b,a];
+  G.target = Math.floor(Math.random()*cells);
+  const fs = Math.max(26, 64 - n*7);
+  st.innerHTML = `<div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:8px">${[...Array(cells)].map((_,i) =>
+    `<button class="oc" style="font-size:${fs}px" onclick="oddTap(${i},this)">${i===G.target?b:a}</button>`).join('')}</div>`;
+  $('omsg').textContent = 'Encontre o desenho diferente!';
+}
+function oddTap(i, el){
+  if(G.r === undefined || G.busy) return;
+  if(i === G.target){
+    if(!G.wrong) G.first++;
+    el.classList.add('ok'); tone(784,.12); G.busy = true;
+    $('omsg').textContent = rand(PRAISE);
+    T(() => { G.busy = false; oddNext(); }, 650);
+  } else {
+    G.wrong = true; tone(220,.2);
+    el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 400);
+    $('omsg').textContent = 'Olhe com calma... 👀';
+  }
+}
+function oddEnd(){
+  const f = G.first;
+  logGame('odd', f/G.total*100, S.oddSize);
+  if(f >= 7) S.oddSize = Math.min(6, S.oddSize+1);
+  else if(f <= 4) S.oddSize = Math.max(3, S.oddSize-1);
+  const g = Math.max(1, Math.round(f/2));
+  addStars(g); confetti(30); chime();
+  const t = `Você achou ${f} de primeira!`;
+  $('ostage').innerHTML = `<div class="center" style="padding:40px 16px"><div style="font-size:64px">🔍</div><p class="lead">${t}<br>+${g} ⭐</p></div>`;
+  say(t);
+  const b = $('obtn'); b.textContent = '🔁 Jogar de novo'; b.style.visibility = 'visible'; b.onclick = () => go('odd');
+}
+
+/* Siga os números: atenção sustentada e sequência */
+function nums(){
+  view(backBar('Siga os números') + `<p class="lead" id="nmsg">Toque nos números em ordem: 1, 2, 3...</p>
+  <div class="stage" id="nstage" style="cursor:default"></div>
+  <div class="row"><button class="pill big" id="nbtn" onclick="numStart()">▶️ Começar</button></div>
+  <p class="hint">Hoje: de 1 até <b>${S.numN}</b></p>`);
+  say('Toque nos números em ordem: um, dois, três...');
+}
+function numStart(){
+  $('nbtn').style.visibility = 'hidden';
+  const st = $('nstage'), N = S.numN;
+  G = {next:1, N, errors:0};
+  // posições sem sobreposição (em %)
+  const pts = [];
+  for(let k=1; k<=N; k++){
+    let p, tries = 0;
+    do { p = {x:10+Math.random()*80, y:12+Math.random()*76}; tries++; }
+    while(tries < 300 && pts.some(q => Math.hypot((q.x-p.x)*1.2, q.y-p.y) < 17));
+    pts.push(p);
+  }
+  st.innerHTML = pts.map((p,k) => `<button class="nb" id="nb${k+1}" style="left:${p.x}%;top:${p.y}%" onclick="numTap(${k+1})">${k+1}</button>`).join('');
+  $('nmsg').textContent = 'Comece pelo 1!';
+}
+function numTap(k){
+  if(!G.N) return;
+  const el = $('nb'+k);
+  if(k === G.next){
+    el.classList.add('ok'); el.disabled = true; tone(400 + k*30, .12);
+    G.next++;
+    if(G.next > G.N) return numEnd();
+    $('nmsg').textContent = `Agora o ${G.next}!`;
+  } else if(k > G.next){
+    G.errors++; tone(220,.2);
+    el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 400);
+    $('nmsg').textContent = `Procure o ${G.next} 🔎`;
+  }
+}
+function numEnd(){
+  const e = G.errors, N = G.N; G.N = 0;
+  logGame('nums', Math.max(0, 100 - e*15), N);
+  S.numBest = Math.max(S.numBest, N);
+  if(e <= 1) S.numN = Math.min(20, S.numN+1);
+  else if(e >= 4) S.numN = Math.max(5, S.numN-1);
+  const g = e <= 1 ? 3 : e <= 3 ? 2 : 1;
+  addStars(g); confetti(30); chime();
+  const t = e === 0 ? `Perfeito! Você foi do 1 ao ${N} sem errar!` : `Muito bem! Você chegou até o ${N}!`;
+  $('nstage').innerHTML = `<div class="center" style="padding:40px 16px"><div style="font-size:64px">🏁</div><p class="lead">${t}<br>+${g} ⭐</p></div>`;
+  $('nmsg').textContent = '';
+  say(t);
+  const b = $('nbtn'); b.textContent = '🔁 Jogar de novo'; b.style.visibility = 'visible'; b.onclick = () => go('nums');
+}
+
+/* ===== Cantinho da calma ===== */
+function calm(){
+  view(backBar('Cantinho da calma') + `<p class="lead">Como você está se sentindo?</p>
+  <div class="faces">${MOODS.map((m,i) => `<button class="face" onclick="pickMood(${i})">${m[0]}<small>${m[1]}</small></button>`).join('')}</div>
+  <p class="lead" id="mmsg"></p>
+  <div class="card center"><div class="balloon" id="balloon"></div><p class="lead" id="bmsg">Respire junto com o balão</p><button class="pill" id="bbtn" onclick="breathe()">🫧 Começar</button></div>`);
+  say('Como você está se sentindo?');
+}
+function pickMood(i){
+  S.moods.push({d:new Date().toISOString(), m:i}); S.moods = S.moods.slice(-60); save();
+  $('mmsg').textContent = MOODS[i][2]; say(MOODS[i][2]);
+  if(i >= 2) $('balloon').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function breathe(){
+  const b = $('balloon'), m = $('bmsg'), btn = $('bbtn');
+  btn.style.display = 'none';
+  let n = 0; const cycles = 5;
+  const step = () => {
+    if(!$('balloon')) return;
+    if(n >= cycles*2){
+      b.classList.remove('in');
+      m.textContent = 'Muito bem! Seu corpo está mais calmo. 💙'; say('Muito bem! Seu corpo está mais calmo.');
+      btn.style.display = ''; btn.textContent = '🫧 De novo';
+      return;
+    }
+    const inhale = n % 2 === 0;
+    b.classList.toggle('in', inhale);
+    m.textContent = inhale ? 'Inspire pelo nariz... 🌬️' : 'Solte o ar devagar...';
+    say(inhale ? 'Inspire' : 'Solte o ar devagar');
+    n++; T(step, 4000);
+  };
+  step();
+}
+
+/* ===== Prêmios ===== */
+function rewards(silent){
+  view(backBar('Prêmios') + `<section class="center">${mascot(150)}</section>
+  <div class="card"><h3>👗 Roupas da Lumi</h3><div class="shop">${ACC.map(a => {
+    const own = S.owned.includes(a.id), wear = S.wearing === a.id;
+    return `<button class="item ${wear?'wear':''}" onclick="accTap('${a.id}')"><span class="em">${a.e||'🚫'}</span>${a.n}<small>${own ? (wear?'Usando':'Usar') : a.c+' ⭐'}</small></button>`;
+  }).join('')}</div></div>
+  <div class="card"><h3>🎁 Prêmios de verdade</h3>${S.rewards.length ? S.rewards.map(r => `<div class="li"><span>${esc(r.text)}</span><span class="acts"><button class="pill small" onclick="redeem(${r.id})" ${S.stars<r.cost?'disabled':''}>${r.cost} ⭐</button></span></div>`).join('')
+    : '<p class="hint">Peça a um adulto para criar prêmios.</p>'}</div>`);
+  if(!silent) say('Use suas estrelas para vestir a Lumi ou trocar por prêmios');
+}
+function accTap(id){
+  const a = ACC.find(x => x.id === id);
+  if(S.owned.includes(id)) S.wearing = id;
+  else if(S.stars >= a.c){ S.stars -= a.c; S.owned.push(id); S.wearing = id; confetti(20); say('Ficou lindo!'); }
+  else { const f = a.c - S.stars; say(`Faltam ${f} estrelas`); return toast(`Faltam ${f} ⭐`); }
+  save(); rewards(true);
+}
+async function redeem(id){
+  const r = S.rewards.find(x => x.id === id);
+  if(!r || S.stars < r.cost) return;
+  if(!(await ask(`Trocar ${r.cost} estrelas por "${r.text}"?`, 'Trocar'))) return;
+  S.stars -= r.cost; S.redeemed.push({text:r.text, cost:r.cost, d:new Date().toISOString()}); save();
+  confetti(40); chime(); say('Oba! Mostre para um adulto para ganhar seu prêmio!');
+  rewards(true); toast('Mostre para um adulto! 🎉');
+}
+
+/* ===== Limite de tempo de uso ===== */
+function isLocked(){ const l = S.settings.limit; return l > 0 && (S.usage[today()]||0) >= l*60; }
+function lock(){
+  mode = 'child';
+  view(`<section class="center" id="lockscreen" style="padding-top:40px">${mascot(160)}<h2>Hora de descansar! 🌙</h2><p class="lead" style="font-weight:600">Você já usou o app bastante hoje. Que tal brincar de outra coisa?</p><div class="row"><button class="pill soft" onclick="openParents()">👨‍👩‍👧 Área dos pais</button></div></section>`);
+  say('Hora de descansar! Que tal brincar de outra coisa?');
+}
+setInterval(() => {
+  if(mode !== 'child' || document.hidden || !USER || !S.pin) return;
+  const d = today();
+  S.usage = {[d]: (S.usage[d]||0) + 15};
+  save();
+  if(isLocked() && !$('lockscreen')){ clearAll(); lock(); }
+}, 15000);
+
+/* ===== Área dos pais ===== */
+function setup(){
+  mode = 'parent';
+  view(`<section class="center">${mascot(130)}<h2>Olá! Eu sou a Lumi ✨</h2><p class="lead" style="font-weight:600">Antes de começar, um adulto precisa fazer uma configuração rápida.</p></section>
+  <div class="card">
+    <label>Nome da criança (opcional)<br><input id="cname" type="text" maxlength="20" style="width:100%;margin-top:6px"></label><br><br>
+    <label>Crie um PIN de 4 números para a área dos pais<br><input id="npin" type="password" inputmode="numeric" maxlength="4" style="width:100%;margin-top:6px"></label>
+    <p class="hint" id="serr"></p>
+    <div class="note">ℹ️ Este app é um apoio para treinar foco, rotina e calma. Ele não faz diagnóstico e não substitui o acompanhamento de médicos, psicólogos ou outros profissionais.</div>
+    <div class="row"><button class="pill" onclick="finishSetup()">Começar</button></div>
+  </div>`);
+}
+function finishSetup(){
+  const p = $('npin').value;
+  if(!/^\d{4}$/.test(p)){ $('serr').textContent = 'O PIN precisa ter 4 números.'; return; }
+  S.pin = p; S.childName = $('cname').value.trim(); save(); go('home');
+}
+function openParents(){
+  clearAll(); mode = 'parent';
+  if(!S.pin) return setup();
+  view(`<header class="top"><button class="ghost" onclick="go('home')" aria-label="Voltar">⬅️</button><h2>Área dos pais</h2><span style="width:56px"></span></header>
+  <div class="card center"><p class="lead">Digite o PIN</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="text-align:center;font-size:28px;width:180px;letter-spacing:10px">
+  <div class="row"><button class="pill" onclick="checkPin()">Entrar</button></div><p class="hint" id="perr"></p></div>`);
+  $('pin').focus();
+  $('pin').onkeydown = e => { if(e.key === 'Enter') checkPin(); };
+}
+function checkPin(){ if($('pin').value === S.pin) parents('prog'); else { $('perr').textContent = 'PIN incorreto.'; $('pin').value = ''; } }
+
+function parents(tab){
+  clearAll(); mode = 'parent';
+  const tabs = [['prog','📊 Progresso'],['rot','📋 Rotina'],['rew','🎁 Prêmios'],['conta','👤 Conta'],['cfg','⚙️ Ajustes'],['tips','💡 Dicas']];
+  view(`<header class="top"><button class="ghost" onclick="go('home')" aria-label="Voltar para a criança">⬅️</button><h2>Área dos pais</h2><span style="width:56px"></span></header>
+  <p class="planline">${esc(USER)} · <b class="badge ${planStatus().premium?'prem':''}">${planStatus().label}</b></p>
+  <nav class="tabs">${tabs.map(t => `<button class="tab ${t[0]===tab?'on':''}" onclick="parents('${t[0]}')">${t[1]}</button>`).join('')}</nav>${PT[tab]()}`);
+}
+const fmtDT = d => new Date(d).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+const PT = {
+  prog(){
+    const R = report(), prem = isPremium(), tr = taskRates(R), gs = gameStats(R);
+    const mc = MOODS.map((_,i) => R.moods.filter(m => m.m === i).length), mmax = Math.max(1, ...mc);
+    return `<div class="row noprint" style="justify-content:flex-start;margin:12px 0 0">
+      <button class="tab ${RP===7?'on':''}" onclick="RP=7;parents('prog')">Últimos 7 dias</button>
+      <button class="tab ${RP===30?'on':''}" onclick="${prem ? "RP=30;parents('prog')" : 'needPremium()'}">Últimos 30 dias${prem ? '' : ' 🔒'}</button></div>
+    <div class="card"><h3>📝 Resumo de ${fmtD(R.cur[0])} a ${fmtD(R.cur[R.n-1])}</h3><p class="sum">${esc(summaryText(R))}</p>
+      <div class="row noprint" style="justify-content:flex-start;margin-bottom:0"><button class="pill small" onclick="copyReport()">📋 Copiar relatório</button><button class="pill small soft" onclick="window.print()">🖨️ Imprimir</button></div></div>
+    <div class="kpis">
+      ${kpi('⏳', 'Minutos de foco', R.focus, delta(R.focus, R.focusP))}
+      ${kpi('✅', 'Tarefas feitas', R.tasks, delta(R.tasks, R.tasksP))}
+      ${kpi('🎮', 'Partidas', R.gl.length, delta(R.gl.length, R.glP.length))}
+      ${kpi('📅', 'Dias de uso', `${R.days}/${R.n}`, '')}
+      ${kpi('🔥', 'Dias seguidos', R.streak, '')}
+      ${kpi('⭐', 'Estrelas ganhas', R.stars, '')}
+    </div>
+    <p class="hint" style="text-align:left;margin:0 4px">As setas comparam com os ${R.n} dias anteriores.</p>
+    <div class="card"><h3>⏳ Minutos de foco por dia</h3>${bars(R.cur, R.ck.map(k => S.focusLog[k]||0))}</div>
+    <div class="card"><h3>✅ Tarefas da rotina por dia</h3>${bars(R.cur, R.ck.map(k => S.tasksLog[k]||0))}</div>
+    <div class="card"><h3>📋 Cada tarefa da rotina</h3>${tr.length ? tr.map(x => `<div class="li"><span style="font-size:24px">${x.t.emoji}</span><span style="flex:1">${esc(x.t.text)}<span class="meter"><i style="width:${Math.min(100, x.c/R.base*100)}%"></i></span></span><small class="acts muted">${x.c} de ${R.base} dia${R.base>1?'s':''}</small></div>`).join('') : '<p class="hint">Nenhuma tarefa na rotina.</p>'}
+      <p class="hint" style="text-align:left">Conta só os dias em que o app foi usado.</p></div>
+    <div class="card"><h3>🎮 Evolução nos jogos</h3>${gs.map(x => `<div class="gs">
+      <div class="li" style="border:0;padding-bottom:2px"><span style="font-size:24px">${GAMES[x.g][0]}</span><b>${GAMES[x.g][1]}</b><small class="acts muted">${fmtLvl(x.g, x.lvl)}</small></div>
+      ${x.n ? `<div class="gsb"><span>${x.n} partida${x.n>1?'s':''}</span><span>Acerto médio: <b>${x.avg}%</b> ${delta(x.avg, x.prev, true)}</span></div>
+      <div class="spark" title="Acerto nas últimas partidas">${x.last.map(p => `<i style="height:${Math.max(6, p.score)}%"></i>`).join('')}</div>` : '<p class="hint" style="text-align:left;margin:4px 0">Nenhuma partida no período.</p>'}</div>`).join('')}</div>
+    <div class="card"><h3>💭 Humor registrado</h3>${R.moods.length ? MOODS.map((m,i) => `<div class="li"><span style="font-size:24px">${m[0]}</span><span style="width:110px">${m[1]}</span><span style="flex:1"><span class="meter"><i style="width:${mc[i]/mmax*100}%"></i></span></span><b>${mc[i]}</b></div>`).join('') : '<p class="hint">Nenhum registro no período.</p>'}</div>
+    <div class="card"><h3>🎁 Prêmios trocados</h3>${S.redeemed.length ? S.redeemed.slice(-10).reverse().map(r => `<div class="li">${esc(r.text)}<small class="acts muted">${fmtDT(r.d)}</small></div>`).join('') : '<p class="hint">Nenhum ainda.</p>'}<p class="hint">Saldo atual: ${S.stars} ⭐</p></div>`;
+  },
+  conta(){
+    const u = Auth.user(), ps = planStatus(), cur = id => u.plan === 'premium' && u.planId === id;
+    return `<div class="card"><h3>👤 Sua conta</h3>
+      <div class="li">Nome<span class="acts">${esc(u.name || '—')}</span></div>
+      <div class="li">E-mail<span class="acts">${esc(USER)}</span></div>
+      <div class="li">Plano<span class="acts"><b class="badge ${ps.premium?'prem':''}">${ps.label}</b></span></div>
+      <div class="row" style="justify-content:flex-start;margin-bottom:0"><button class="pill soft small" onclick="logout()">Sair da conta</button></div></div>
+    <div class="card"><h3>⭐ Lumi Foco Premium</h3><ul class="tips">${CONFIG.benefits.map(b => `<li>${b}</li>`).join('')}</ul>
+      <div class="plans">${CONFIG.plans.map(p => `<div class="plan ${cur(p.id)?'cur':''}">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}<b>${p.name}</b><div class="price">${p.price}<small>${p.per}</small></div><button class="pill small" onclick="subscribe('${p.id}')" ${cur(p.id)?'disabled':''}>${cur(p.id) ? 'Plano atual' : 'Assinar'}</button></div>`).join('')}</div>
+      ${CLOUD ? `<div class="row" style="justify-content:flex-start;margin:4px 0"><button class="pill soft small" onclick="syncSub()">🔄 Já assinei, atualizar</button></div>` : ''}
+      ${u.plan === 'premium' ? `<button class="link" onclick="cancelSub()">Cancelar assinatura</button>` : ''}
+      <p class="note" style="margin-top:12px">${CLOUD ? `🔒 O pagamento é feito pela Greenn. Use o mesmo e-mail desta conta (${esc(USER)}) na compra para o Premium ser liberado automaticamente.` : '🧪 Modo demonstração: nenhuma cobrança é feita. Para vender pela Greenn, siga o arquivo LEIA-ME.md.'}</p></div>
+    <div class="card"><h3>O que é grátis</h3><p class="hint" style="text-align:left;margin:0">Rotina visual, Hora do foco, Cantinho da calma, prêmios, 2 jogos (Memória das cores e Pega-estrela) e relatório de 7 dias.</p></div>`;
+  },
+  rot(){
+    return `<div class="card"><h3>Rotina da criança</h3>${S.routine.map((t,i) => `<div class="li"><span style="font-size:28px">${t.emoji}</span>${esc(t.text)}<span class="acts"><button class="x" onclick="moveTask(${i})" aria-label="Subir" ${i?'':'disabled'}>⬆️</button><button class="x" onclick="delTask(${t.id})" aria-label="Remover">✕</button></span></div>`).join('') || '<p class="hint">Vazia.</p>'}</div>
+    <div class="card"><h3>Adicionar tarefa</h3><div class="form"><select id="temoji" aria-label="Ícone">${EMOJIS.map(e => `<option>${e}</option>`).join('')}</select><input id="ttext" type="text" maxlength="30" placeholder="Ex.: Guardar os brinquedos"><button class="pill" onclick="addTask()">Adicionar</button></div>
+    <p class="hint" style="text-align:left">Dica: tarefas curtas e concretas funcionam melhor. Comece com 4 a 6 por dia.</p></div>`;
+  },
+  rew(){
+    return `<div class="card"><h3>Prêmios de verdade</h3>${S.rewards.map(r => `<div class="li">🎁 ${esc(r.text)}<span class="acts"><b style="align-self:center">${r.cost} ⭐</b><button class="x" onclick="delReward(${r.id})" aria-label="Remover">✕</button></span></div>`).join('') || '<p class="hint">Nenhum prêmio.</p>'}</div>
+    <div class="card"><h3>Adicionar prêmio</h3><div class="form"><input id="rtext" type="text" maxlength="40" placeholder="Ex.: Passeio no parque"><input id="rcost" type="number" min="1" max="999" value="15" aria-label="Custo em estrelas"><button class="pill" onclick="addReward()">Adicionar</button></div>
+    <p class="hint" style="text-align:left">Prêmios pequenos e frequentes costumam motivar mais do que prêmios grandes e distantes. A criança ganha cerca de 1 ⭐ por tarefa, 1–3 ⭐ por foco e 1–5 ⭐ por jogo.</p></div>`;
+  },
+  cfg(){
+    const sw = (k,l) => `<label class="switch">${l}<input type="checkbox" ${S.settings[k]?'checked':''} onchange="setS('${k}',this.checked)"></label>`;
+    return `<div class="card"><h3>Experiência</h3>${sw('voice','🔊 Narração por voz')}${sw('sound','🎵 Sons')}${sw('reduceMotion','🐢 Reduzir animações')}</div>
+    <div class="card"><h3>Tempo de uso por dia</h3><select onchange="setS('limit',+this.value)">${[0,15,30,45,60,90].map(v => `<option value="${v}" ${S.settings.limit===v?'selected':''}>${v ? v+' minutos' : 'Sem limite'}</option>`).join('')}</select>
+    <p class="hint" style="text-align:left">Usado hoje: ${Math.round((S.usage[today()]||0)/60)} min</p><button class="pill soft small" onclick="S.usage={};save();parents('cfg');toast('Tempo de hoje zerado')">Zerar tempo de hoje</button></div>
+    <div class="card"><h3>Perfil</h3><div class="form"><input id="cn" type="text" maxlength="20" value="${esc(S.childName)}" placeholder="Nome da criança"><button class="pill" onclick="S.childName=$('cn').value.trim();save();greeted=false;toast('Salvo!')">Salvar</button></div><br>
+    <div class="form"><input id="np" type="password" inputmode="numeric" maxlength="4" placeholder="Novo PIN (4 números)"><button class="pill" onclick="changePin()">Trocar PIN</button></div></div>
+    <div class="card"><h3>Dados e privacidade</h3><p class="hint" style="text-align:left">Tudo fica salvo só neste aparelho. Nada é enviado para a internet, não há anúncios nem compras.</p><button class="pill soft small" onclick="resetAll()">🗑️ Apagar todos os dados</button></div>`;
+  },
+  tips(){
+    return `<div class="card"><div class="note">ℹ️ Este app é um apoio para treinar foco, rotina e autorregulação. Ele não faz diagnóstico e não substitui o acompanhamento de médicos, psicólogos, psicopedagogos ou terapeutas.</div>
+    <ul class="tips">
+      <li><b>Use o “Hora do foco” antes da lição.</b> Comece com 5 minutos e aumente aos poucos.</li>
+      <li><b>Elogie o esforço</b>, não só o resultado: “Você ficou focado 10 minutos!”</li>
+      <li><b>Divida tarefas grandes</b> em passos pequenos (ex.: “Arrumar o quarto” → “Guardar os brinquedos”).</li>
+      <li><b>Prêmios pequenos e frequentes</b> funcionam melhor que prêmios grandes e distantes.</li>
+      <li><b>Use o Cantinho da calma junto</b> com a criança em momentos de frustração.</li>
+      <li><b>Mantenha horários regulares</b> de sono, refeições e telas.</li>
+      <li><b>Converse com a escola</b> e com os profissionais que acompanham a criança.</li>
+    </ul></div>`;
+  }
+};
+function addTask(){
+  const t = $('ttext').value.trim(); if(!t) return toast('Escreva a tarefa');
+  S.routine.push({id:Date.now(), emoji:$('temoji').value, text:t}); save(); parents('rot');
+}
+function delTask(id){ S.routine = S.routine.filter(t => t.id !== id); save(); parents('rot'); }
+function moveTask(i){ if(i < 1) return; [S.routine[i-1], S.routine[i]] = [S.routine[i], S.routine[i-1]]; save(); parents('rot'); }
+function addReward(){
+  const t = $('rtext').value.trim(), c = Math.max(1, Math.min(999, parseInt($('rcost').value)||0));
+  if(!t) return toast('Escreva o prêmio');
+  S.rewards.push({id:Date.now(), text:t, cost:c}); save(); parents('rew');
+}
+function delReward(id){ S.rewards = S.rewards.filter(r => r.id !== id); save(); parents('rew'); }
+function setS(k, v){ S.settings[k] = v; save(); applySettings(); }
+function changePin(){
+  const p = $('np').value;
+  if(!/^\d{4}$/.test(p)) return toast('O PIN precisa ter 4 números');
+  S.pin = p; save(); $('np').value = ''; toast('PIN alterado!');
+}
+async function resetAll(){
+  if(!(await ask('Apagar todas as estrelas, rotinas, prêmios e histórico desta conta? Isso não pode ser desfeito.', 'Apagar'))) return;
+  lsDel(dataKey()); S = structuredClone(DEF); greeted = false; applySettings(); setup();
+}
+
+/* ===== Relatório de progresso para os pais ===== */
+let RP = 7;
+const fmtD = d => d.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'});
+const wd = d => d.toLocaleDateString('pt-BR', {weekday:'short'}).replace('.','');
+const GAMES = {simon:['🎨','Memória das cores'], gng:['⭐','Pega-estrela'], odd:['🔍','Ache o diferente'], nums:['🔢','Siga os números']};
+function fmtLvl(g, l){ return g === 'simon' ? `nível ${l}` : g === 'gng' ? `${(l/1000).toFixed(2).replace('.',',')} s por item` : g === 'odd' ? `grade ${l}×${l}` : `de 1 até ${l}`; }
+const curLvl = g => ({simon:S.simonLen, gng:S.gngSpeed, odd:S.oddSize, nums:S.numN})[g];
+function dayList(n, offset=0){ return [...Array(n)].map((_,i) => { const d = new Date(); d.setDate(d.getDate() - offset - (n-1) + i); return d; }); }
+const sumBy = (ks, o) => ks.reduce((a,k) => a + (o[k]||0), 0);
+function activeDays(){
+  const s = new Set();
+  for(const k in S.focusLog) if(S.focusLog[k]) s.add(k);
+  for(const k in S.tasksLog) if(S.tasksLog[k]) s.add(k);
+  S.gameLog.forEach(x => s.add(x.d));
+  S.moods.forEach(m => s.add(key(new Date(m.d))));
+  return s;
+}
+function streak(){ const a = activeDays(), d = new Date(); let n = 0; if(!a.has(key(d))) d.setDate(d.getDate()-1); while(a.has(key(d))){ n++; d.setDate(d.getDate()-1); } return n; }
+function report(){
+  const n = RP, cur = dayList(n), ck = cur.map(key), pk = dayList(n, n).map(key), act = activeDays();
+  const days = ck.filter(k => act.has(k)).length;
+  return { n, cur, ck, name: S.childName || 'A criança',
+    focus: sumBy(ck, S.focusLog), focusP: sumBy(pk, S.focusLog),
+    tasks: sumBy(ck, S.tasksLog), tasksP: sumBy(pk, S.tasksLog),
+    gl: S.gameLog.filter(x => ck.includes(x.d)), glP: S.gameLog.filter(x => pk.includes(x.d)),
+    days, base: Math.max(1, days), stars: sumBy(ck, S.starLog),
+    moods: S.moods.filter(m => ck.includes(key(new Date(m.d)))), streak: streak() };
+}
+const taskRates = R => S.routine.map(t => ({t, c: R.ck.filter(k => (S.doneByDate[k]||[]).includes(t.id)).length}));
+function gameStats(R){
+  const avg = a => a.length ? Math.round(a.reduce((s,x) => s + x.score, 0)/a.length) : null;
+  return Object.keys(GAMES).map(g => { const a = R.gl.filter(x => x.g === g); return {g, n:a.length, avg:avg(a), prev:avg(R.glP.filter(x => x.g === g)), lvl:curLvl(g), last:a.slice(-14)}; });
+}
+function delta(a, b, pts){
+  if(a == null || b == null) return '';
+  if(pts){ const d = a - b; return d >= 0 ? `<span class="up">▲ ${d} pts</span>` : `<span class="down">▼ ${-d} pts</span>`; }
+  if(!b) return a ? '<span class="up">novo</span>' : '';
+  const p = Math.round((a - b)/b*100);
+  return p >= 0 ? `<span class="up">▲ ${p}%</span>` : `<span class="down">▼ ${-p}%</span>`;
+}
+const kpi = (e, l, v, d) => `<div class="kpi"><span>${e} ${l}</span><b>${v}</b><small>${d || '&nbsp;'}</small></div>`;
+function bars(days, vals){
+  const mx = Math.max(1, ...vals), many = days.length > 10;
+  return `<div class="bars ${many?'many':''}">${vals.map((v,i) => `<div class="bar" title="${days[i].toLocaleDateString('pt-BR')}: ${v}"><b>${!many && v ? v : ''}</b><div class="bw"><i style="height:${v/mx*100}%"></i></div>${many ? ((i%5 === 4 || i === vals.length-1) ? days[i].getDate() : '&nbsp;') : wd(days[i])}</div>`).join('')}</div>`;
+}
+function summaryText(R){
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  let s = `Nos últimos ${R.n} dias, ${R.name} usou o app em ${R.days} de ${R.n} dias, focou ${pl(R.focus,'minuto')}, concluiu ${pl(R.tasks,'tarefa')} da rotina e jogou ${pl(R.gl.length,'partida')}.`;
+  if(R.focusP){ const d = R.focus - R.focusP; s += d >= 0 ? ` Foram ${d} minutos de foco a mais que no período anterior.` : ` Foram ${-d} minutos de foco a menos que no período anterior.`; }
+  if(R.streak > 1) s += ` Está há ${R.streak} dias seguidos usando o app!`;
+  const top = taskRates(R).sort((a,b) => b.c - a.c)[0];
+  if(top && top.c) s += ` Tarefa mais feita: ${top.t.text.toLowerCase()} (${top.c}x).`;
+  const up = gameStats(R).filter(g => g.n && g.prev != null && g.avg - g.prev >= 10);
+  if(up.length) s += ` Melhorou em: ${up.map(g => GAMES[g.g][1]).join(', ')}.`;
+  if(R.moods.length){ const c = MOODS.map((_,i) => R.moods.filter(m => m.m === i).length); s += ` Humor mais registrado: ${MOODS[c.indexOf(Math.max(...c))][1].toLowerCase()}.`; }
+  return s;
+}
+function reportText(){
+  const R = report();
+  const L = [`Relatório Lumi Foco: ${R.name}`, `Período: ${fmtD(R.cur[0])} a ${fmtD(R.cur[R.n-1])}`, '', summaryText(R), '',
+    `Minutos de foco: ${R.focus} | Tarefas feitas: ${R.tasks} | Partidas: ${R.gl.length} | Dias de uso: ${R.days} de ${R.n} | Dias seguidos: ${R.streak}`, '', 'Rotina:'];
+  taskRates(R).forEach(x => L.push(`- ${x.t.text}: ${x.c} de ${R.base} dias`));
+  L.push('', 'Jogos:');
+  gameStats(R).forEach(g => L.push(`- ${GAMES[g.g][1]}: ${g.n} partidas${g.n ? `, acerto médio ${g.avg}%` : ''}, ${fmtLvl(g.g, g.lvl)}`));
+  L.push('', 'Humor: ' + MOODS.map((m,i) => `${m[1]} ${R.moods.filter(x => x.m === i).length}`).join(' · '));
+  L.push('', 'Gerado pelo app Lumi Foco. Este relatório não é uma avaliação clínica.');
+  return L.join('\n');
+}
+async function copyReport(){
+  const t = reportText();
+  try{ await navigator.clipboard.writeText(t); toast('Relatório copiado! Cole no WhatsApp ou no e-mail.'); }
+  catch(e){
+    const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+    try{ document.execCommand('copy'); toast('Relatório copiado!'); }catch(_){ toast('Não foi possível copiar'); }
+    a.remove();
+  }
+}
+function needPremium(){ toast('Recurso Premium: veja a aba Conta'); parents('conta'); }
+
+/* ===== Login, assinatura ===== */
+function login(tab){
+  clearAll(); mode = 'parent';
+  const up = tab === 'up';
+  view(`<section class="center" style="padding-top:8px">${mascot(120)}<h1 class="brand">Lumi Foco</h1><p class="hint" style="margin-top:4px">Foco, rotina e calma para crianças, com acompanhamento para os pais.</p></section>
+  <div class="card">
+    <nav class="tabs seg"><button class="tab ${up?'':'on'}" onclick="login('in')">Entrar</button><button class="tab ${up?'on':''}" onclick="login('up')">Criar conta</button></nav>
+    <form id="lf" onsubmit="event.preventDefault();doAuth(${up})">
+      ${up ? `<label class="fl">Seu nome<input id="lname" type="text" maxlength="40" autocomplete="name" required></label>` : ''}
+      <label class="fl">E-mail<input id="lmail" type="email" autocomplete="email" required></label>
+      <label class="fl">Senha${up ? ' (mínimo 6 caracteres)' : ''}<input id="lpw" type="password" minlength="6" autocomplete="${up ? 'new-password' : 'current-password'}" required></label>
+      <p class="err" id="lerr" role="alert"></p>
+      <button class="pill" id="lbtn" style="width:100%">${up ? `Criar conta e testar ${CONFIG.trialDays} dias grátis` : 'Entrar'}</button>
+    </form>
+    ${up ? '<p class="hint">Ao criar a conta você concorda com os Termos de Uso e a Política de Privacidade.</p>'
+         : `<p class="hint"><button class="link" onclick="forgotPw()">Esqueci minha senha</button></p>`}
+  </div>
+  ${CLOUD ? '' : `<div class="card center"><p class="hint" style="margin:0 0 10px">Só quer conhecer o app?</p><button class="pill soft" onclick="demoLogin()">👀 Entrar com a conta de teste</button><p class="hint" style="margin:10px 0 0;font-size:14px">Vem com 14 dias de dados de exemplo · PIN dos pais: ${DEMO.pin}</p></div>`}
+  <p class="hint">Área para adultos: pais ou responsáveis.</p>`);
+}
+async function doAuth(up){
+  const e = $('lmail').value.trim().toLowerCase(), p = $('lpw').value, err = $('lerr');
+  err.textContent = '';
+  try{
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw 'Digite um e-mail válido.';
+    if(p.length < 6) throw 'A senha precisa ter pelo menos 6 caracteres.';
+    $('lbtn').disabled = true;
+    if(up){ const n = $('lname').value.trim(); if(!n) throw 'Digite seu nome.'; await Auth.signUp(n, e, p); }
+    else await Auth.signIn(e, p);
+    greeted = false; applySettings(); go('home');
+    if(up) setTimeout(() => toast(`Bem-vindo! ${CONFIG.trialDays} dias de Premium grátis 🎉`), 300);
+  }catch(x){
+    err.textContent = typeof x === 'string' ? x : 'Algo deu errado. Tente de novo.';
+    const b = $('lbtn'); if(b) b.disabled = false;
+  }
+}
+async function forgotPw(){
+  if(!CLOUD) return toast('Na versão de venda, enviamos um link por e-mail.');
+  const e = $('lmail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ $('lerr').textContent = 'Digite seu e-mail acima e toque de novo em "Esqueci minha senha".'; return; }
+  try{ await Auth.reset(e); toast('Enviamos um link para o seu e-mail.'); }catch(x){ $('lerr').textContent = x; }
+}
+function newPassword(){
+  clearAll(); mode = 'parent';
+  view(`<section class="center">${mascot(110)}<h2>Criar nova senha</h2></section><div class="card"><form onsubmit="event.preventDefault();saveNewPw()"><label class="fl">Nova senha (mínimo 6 caracteres)<input id="np1" type="password" minlength="6" autocomplete="new-password" required></label><p class="err" id="nperr"></p><button class="pill" style="width:100%">Salvar senha</button></form></div>`);
+}
+async function saveNewPw(){
+  const p = $('np1').value;
+  if(p.length < 6){ $('nperr').textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+  const { error } = await SB.auth.updateUser({ password: p });
+  if(error){ $('nperr').textContent = traduz(error); return; }
+  RECOVERY = false; toast('Senha alterada!'); go('home');
+}
+async function logout(){ if(!(await ask('Sair da conta neste aparelho?', 'Sair'))) return; Auth.signOut(); applySettings(); login('in'); }
+async function subscribe(id){
+  const p = CONFIG.plans.find(x => x.id === id);
+  if(CLOUD){
+    if(!p.checkout) return toast('Falta o link do checkout da Greenn em CONFIG.plans');
+    if(!(await ask(`Você vai para o pagamento seguro da Greenn. Use o mesmo e-mail desta conta (${USER}) na compra.`, 'Ir para o pagamento'))) return;
+    window.open(p.checkout, '_blank', 'noopener');
+    return toast('Depois de pagar, toque em "Já assinei, atualizar".');
+  }
+  if(!(await ask(`Modo demonstração: ativar o plano ${p.name} (${p.price}${p.per}) sem cobrança?`, 'Ativar'))) return;
+  Auth.update({plan:'premium', planId:id, planName:p.name, since:Date.now()});
+  confetti(40); parents('conta'); toast('Premium ativado! ⭐');
+}
+async function cancelSub(){
+  if(CLOUD) return toast('O cancelamento é feito pela Greenn, no e-mail ou na área da compra.');
+  if(!(await ask('Cancelar a assinatura Premium?', 'Cancelar assinatura'))) return;
+  Auth.update({plan:'free', planId:null, planName:null}); RP = 7;
+  parents('conta'); toast('Assinatura cancelada.');
+}
+async function syncSub(){
+  await CloudAuth.refresh(); parents('conta');
+  toast(SUB && SUB.ativo ? 'Premium ativo! ⭐' : 'Ainda não encontramos a assinatura. Pode levar alguns minutos.');
+}
+
+/* ===== Início ===== */
+(async () => {
+  if(CLOUD){
+    view(`<section class="center" style="padding-top:60px">${mascot(120)}<p class="lead">Carregando...</p></section>`);
+    try{ await CloudAuth.init(); }
+    catch(e){ view(`<section class="center" style="padding-top:60px">${mascot(120)}<p class="lead">Sem conexão com a internet.</p><button class="pill" onclick="location.reload()">Tentar de novo</button></section>`); return; }
+  } else {
+    await ensureDemo();
+    USER = lsGet(SES_KEY);
+    if(USER && !DemoAuth.accounts()[USER]) USER = null;
+    S = load();
+  }
+  READY = true;
+  applySettings();
+  if('speechSynthesis' in window) speechSynthesis.getVoices();
+  if(RECOVERY) return newPassword();
+  go('home');
+  if(location.hash === '#obrigado') setTimeout(() => toast(USER ? 'Obrigado pela assinatura! Toque em Área dos pais → Conta → "Já assinei".' : 'Obrigado pela assinatura! Entre ou crie a conta com o mesmo e-mail da compra.'), 500);
+})();
+</script>
+</body>
+</html>
