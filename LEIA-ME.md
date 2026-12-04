@@ -57,7 +57,8 @@ Pais criam a conta no app  ──►  tocam em "Assinar"  ──►  pagam no ch
 1. No `index.html`, procure `CONFIG` e preencha:
    - `backend.supabaseUrl` e `backend.supabaseAnonKey` (do passo 2);
    - `checkout` de cada plano (links do passo 1).
-2. Hospede a pasta. O jeito mais fácil é o **Netlify Drop** (app.netlify.com/drop): arraste a pasta `lumi-foco` e pronto. Vercel e GitHub Pages também servem.
+2. O app já está hospedado no **GitHub Pages**: https://thiagolima1709-afk.github.io/lumi-foco/
+   Toda alteração enviada ao repositório (`git push`) atualiza o site em cerca de 1 minuto. Esse é o endereço que vai na página de obrigado da Greenn (com `#obrigado`) e no Supabase (Site URL).
 3. Teste: crie uma conta, assine com um cupom de 100% ou com o menor valor possível, toque em **"Já assinei, atualizar"** e veja o plano virar Premium.
 
 ## O que cada status da Greenn faz
