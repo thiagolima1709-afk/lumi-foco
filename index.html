@@ -125,6 +125,9 @@ label{font-weight:700}
 .brand{font-size:34px;margin:6px 0 0}
 .fl{display:block;margin:12px 0}
 .fl input{display:block;width:100%;margin-top:6px}
+.pwbox{position:relative;display:block;margin-top:6px}
+.pwbox input{margin-top:0;padding-right:112px}
+.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--bg);border-radius:12px;padding:8px 10px;font-size:15px;font-weight:800;color:var(--ink);min-height:40px}
 .err{color:#B3261E;font-weight:700;min-height:1.2em;margin:8px 0}
 .link{color:var(--teal);font-weight:800;text-decoration:underline;padding:8px;font-size:16px}
 .seg{margin-bottom:4px}.seg .tab{flex:1;background:var(--bg)}.seg .tab.on{background:var(--ink)}
@@ -1138,7 +1141,7 @@ function login(tab){
     <form id="lf" onsubmit="event.preventDefault();doAuth(${up})">
       ${up ? `<label class="fl">Seu nome<input id="lname" type="text" maxlength="40" autocomplete="name" required></label>` : ''}
       <label class="fl">E-mail<input id="lmail" type="email" autocomplete="email" required></label>
-      <label class="fl">Senha${up ? ' (mínimo 6 caracteres)' : ''}<input id="lpw" type="password" minlength="6" autocomplete="${up ? 'new-password' : 'current-password'}" required></label>
+      <label class="fl">Senha${up ? ' (mínimo 6 caracteres)' : ''}${pwField('lpw', `minlength="6" autocomplete="${up ? 'new-password' : 'current-password'}" required`)}</label>
       <p class="err" id="lerr" role="alert"></p>
       <button class="pill" id="lbtn" style="width:100%">${up ? `Criar conta e testar ${CONFIG.trialDays} dias grátis` : 'Entrar'}</button>
     </form>
@@ -1171,9 +1174,21 @@ async function forgotPw(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ $('lerr').textContent = 'Digite seu e-mail acima e toque de novo em "Esqueci minha senha".'; return; }
   try{ await Auth.reset(e); toast('Enviamos um link para o seu e-mail.'); }catch(x){ $('lerr').textContent = x; }
 }
+// Campo de senha com botão para mostrar/esconder o que está sendo digitado
+function pwField(id, attrs){
+  return `<span class="pwbox"><input id="${id}" type="password" ${attrs}><button type="button" class="pweye" onclick="togglePw('${id}', this)" aria-label="Mostrar senha" aria-pressed="false">👁️ Ver</button></span>`;
+}
+function togglePw(id, b){
+  const i = $(id); if(!i) return;
+  const show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.textContent = show ? '🙈 Ocultar' : '👁️ Ver';
+  b.setAttribute('aria-label', show ? 'Esconder senha' : 'Mostrar senha'); b.setAttribute('aria-pressed', show);
+  i.focus();
+}
 function newPassword(){
   clearAll(); mode = 'parent';
-  view(`<section class="center">${mascot(110)}<h2>Criar nova senha</h2></section><div class="card"><form onsubmit="event.preventDefault();saveNewPw()"><label class="fl">Nova senha (mínimo 6 caracteres)<input id="np1" type="password" minlength="6" autocomplete="new-password" required></label><p class="err" id="nperr"></p><button class="pill" style="width:100%">Salvar senha</button></form></div>`);
+  view(`<section class="center">${mascot(110)}<h2>Criar nova senha</h2></section><div class="card"><form onsubmit="event.preventDefault();saveNewPw()"><label class="fl">Nova senha (mínimo 6 caracteres)${pwField('np1', 'minlength="6" autocomplete="new-password" required')}</label><p class="err" id="nperr"></p><button class="pill" style="width:100%">Salvar senha</button></form></div>`);
 }
 async function saveNewPw(){
   const p = $('np1').value;
