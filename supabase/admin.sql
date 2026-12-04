@@ -69,6 +69,26 @@ end $$;
 revoke execute on function public.admin_excluir_conta(text) from public, anon;
 grant execute on function public.admin_excluir_conta(text) to authenticated;
 
+-- Trocar o e-mail de login de um cliente. O acesso (assinatura) vai junto. Só admin.
+create or replace function public.admin_trocar_email(p_email text, p_novo text) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare v_id uuid; v_novo text := lower(trim(coalesce(p_novo, '')));
+begin
+  if not public.sou_admin() then raise exception 'Acesso negado'; end if;
+  if v_novo !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'E-mail inválido'; end if;
+  if exists (select 1 from auth.users where lower(email) = v_novo) then raise exception 'Já existe uma conta com este e-mail'; end if;
+  select id into v_id from auth.users where lower(email) = lower(p_email);
+  if v_id is null then raise exception 'Conta não encontrada'; end if;
+  update auth.users set email = v_novo, updated_at = now() where id = v_id;
+  update auth.identities set identity_data = jsonb_set(identity_data, '{email}', to_jsonb(v_novo)), updated_at = now()
+   where user_id = v_id and provider = 'email';
+  if not exists (select 1 from public.assinaturas where lower(email) = v_novo) then
+    update public.assinaturas set email = v_novo, atualizado_em = now() where lower(email) = lower(p_email);
+  end if;
+end $$;
+revoke execute on function public.admin_trocar_email(text, text) from public, anon;
+grant execute on function public.admin_trocar_email(text, text) to authenticated;
+
 -- Por último, torne a SUA conta admin (troque pelo seu e-mail; a conta já precisa existir no app):
 -- insert into public.admins (user_id) select id from auth.users where lower(email) = lower('SEU_EMAIL_AQUI')
 -- on conflict do nothing;

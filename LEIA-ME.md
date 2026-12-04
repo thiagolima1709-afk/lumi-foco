@@ -69,6 +69,7 @@ Na **Área dos pais**, a sua conta tem uma aba a mais: **🛠️ Admin**. Nela v
 - **dá acesso Premium** a qualquer e-mail, com prazo (7 dias, 30 dias, 3 meses, 1 ano ou sem prazo), mesmo antes de a pessoa criar a conta;
 - **altera** (libera ou bloqueia) e **exclui** acessos;
 - **troca a senha** de um cliente que esqueceu (depois envie a nova senha para ele);
+- **troca o e-mail** de um cliente (a senha continua a mesma e o acesso vai junto; renovações da Greenn seguem chegando no e-mail da compra);
 - **apaga a conta** de um cliente (some o login e o progresso; não tem volta).
 
 Segurança: quem é admin fica na tabela `admins` do Supabase (pelo id da conta). O banco confere isso em toda leitura e alteração, então ninguém mais consegue usar essas funções, mesmo mexendo no app. O SQL está em `supabase/admin.sql`. Para adicionar outro admin, rode no SQL Editor a última linha desse arquivo com o e-mail da pessoa (a conta precisa existir).

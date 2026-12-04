@@ -1263,6 +1263,7 @@ function admList(){
     <div class="row" style="justify-content:flex-start;margin:8px 0 0">
       <button class="pill soft small" onclick="admEditar('${a}')">✏️ Alterar acesso</button>
       ${r.sub ? `<button class="pill soft small" onclick="admExcluirAcesso('${a}')">🗑️ Excluir acesso</button>` : ''}
+      ${r.email !== USER ? `<button class="pill soft small" onclick="admEmail('${a}', ${r.conta})">📧 Trocar e-mail</button>` : ''}
       ${r.conta ? `<button class="pill soft small" onclick="admSenha('${a}')">🔑 Trocar senha</button>` : ''}
       ${r.conta && r.email !== USER ? `<button class="pill soft small" onclick="admApagarConta('${a}')">❌ Apagar conta</button>` : ''}
     </div></div>`; }).join('') : '<p class="hint">Nenhuma conta encontrada.</p>';
@@ -1295,6 +1296,23 @@ async function admExcluirAcesso(a){
   if(error) return toast('Erro: ' + error.message);
   if(email === USER) await Auth.refresh();
   toast('🗑️ Acesso excluído'); admLoad();
+}
+async function admEmail(a, conta){
+  const email = decodeURIComponent(a);
+  const v = await askForm(`Trocar o e-mail de ${email}`, [{id:'novo', label:'Novo e-mail', type:'email'}], 'Trocar e-mail');
+  if(!v) return;
+  const novo = (v.novo || '').trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(novo)) return toast('Digite um e-mail válido.');
+  if(novo === email) return;
+  if(!(await ask(`Trocar ${email} por ${novo}? ${conta ? 'O cliente passa a entrar no app com o novo e-mail (a senha continua a mesma). ' : ''}O acesso Premium vai junto. Atenção: renovações da Greenn continuam chegando no e-mail usado na compra.`, 'Trocar e-mail'))) return;
+  let error;
+  if(conta) ({ error } = await SB.rpc('admin_trocar_email', { p_email: email, p_novo: novo }));
+  else {
+    if(ADM.subs.some(x => x.email.toLowerCase() === novo)) return toast('Já existe um acesso com este e-mail.');
+    ({ error } = await SB.from('assinaturas').update({ email: novo, atualizado_em: new Date().toISOString() }).eq('email', email));
+  }
+  if(error) return toast('Erro: ' + error.message);
+  toast('📧 E-mail trocado para ' + novo); admLoad();
 }
 async function admSenha(a){
   const email = decodeURIComponent(a);
