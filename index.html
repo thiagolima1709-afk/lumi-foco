@@ -58,6 +58,16 @@ h2{margin:8px 0}
 .oc{aspect-ratio:1;background:var(--bg);border-radius:14px;line-height:1;display:grid;place-items:center;border:3px solid transparent;transition:transform .1s}
 .oc.ok{background:#E3F4EA;border-color:#6CC48B;transform:scale(1.08)}
 .oc.no,.nb.no{animation:shake .35s}
+.mem{display:grid;gap:10px;margin:0 auto;width:100%}
+.mc{aspect-ratio:3/4;border-radius:14px;background:var(--t3);line-height:1;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.08);transition:background .15s;font-size:clamp(28px,9vw,44px)}
+.mc span{display:none}
+.mc::after{content:'⭐';font-size:26px;opacity:.55}
+.mc.up,.mc.ok{background:#fff}
+.mc.up span,.mc.ok span{display:block}
+.mc.up::after,.mc.ok::after{content:none}
+.mc.ok{background:#E3F4EA;box-shadow:inset 0 0 0 3px #6CC48B}
+.mc.no{animation:shake .35s}
+.tile.full{grid-column:1/-1;min-height:120px}
 .nb{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--t3);font-size:22px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.08)}
 .nb.ok{background:#6CC48B;color:#fff;opacity:.55}
 .nb:disabled{opacity:.55}
@@ -163,7 +173,7 @@ const DEF = {
   owned:['nada'], wearing:'nada',
   rewards:[{id:1, text:'30 min de videogame', cost:20}, {id:2, text:'Escolher o filme da família', cost:30}],
   redeemed:[],
-  simonLen:2, simonBest:2, gngSpeed:1100, oddSize:3, numN:5, numBest:0, starLog:{}, gameLog:[],
+  simonLen:2, simonBest:2, gngSpeed:1100, oddSize:3, numN:5, numBest:0, memPairs:3, memBest:0, starLog:{}, gameLog:[],
   settings:{voice:true, sound:true, reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, limit:0}
 };
 /* Armazenamento local com reserva em memória (se o navegador bloquear o localStorage) */
@@ -198,7 +208,7 @@ const CONFIG = {
     {id:'mensal', name:'Mensal', price:'R$ 19,90', per:'/mês', checkout:''},  // link do checkout Greenn da oferta mensal
     {id:'anual',  name:'Anual',  price:'R$ 149,90', per:'/ano', tag:'Economize 37%', checkout:''}  // link da oferta anual
   ],
-  benefits: ['Os 4 jogos com dificuldade automática (inclui Ache o diferente e Siga os números)', 'Relatório de 30 dias para acompanhar a evolução', 'Todos os recursos de rotina, foco e calma']
+  benefits: ['Os 5 jogos com dificuldade automática (inclui Ache o diferente, Siga os números e Jogo da memória)', 'Relatório de 30 dias para acompanhar a evolução', 'Todos os recursos de rotina, foco e calma']
 };
 const ACC_KEY = 'lumi-contas', SES_KEY = 'lumi-sessao';
 async function hashPw(pw, salt){
@@ -232,10 +242,11 @@ async function ensureDemo(){
     s.gameLog.push({d:k, t:+d, g:'simon', score: i < 7 ? 75 : 50, lvl: i < 7 ? 4 : 3});
     s.gameLog.push({d:k, t:+d, g:'gng', score: 60 + (13 - i)*2, lvl: 1100 - (13 - i)*20});
     if(i % 2 === 0) s.gameLog.push({d:k, t:+d, g:'odd', score: 62 + (13 - i)*2, lvl: 4});
+    if(i % 2 === 1) s.gameLog.push({d:k, t:+d, g:'mem', score: 55 + (13 - i)*3, lvl: i < 7 ? 5 : 4});
     if(i % 3 === 0) s.moods.push({d: d.toISOString(), m: i % 6 === 0 ? 0 : 1});
   }
   s.moods.push({d: new Date().toISOString(), m: 2});
-  s.simonLen = 4; s.simonBest = 5; s.gngSpeed = 840; s.oddSize = 4;
+  s.simonLen = 4; s.simonBest = 5; s.gngSpeed = 840; s.oddSize = 4; s.memPairs = 5; s.memBest = 5;
   s.redeemed.push({text:'30 min de videogame', cost:20, d: new Date(Date.now() - 3*864e5).toISOString()});
   lsSet('lumi-foco-v1:' + DEMO.email, s);
 }
@@ -446,13 +457,13 @@ function backBar(title){
 }
 
 /* ===== Navegação ===== */
-const SCREENS = {home, routine, focus, games, simon, gng, odd, nums, calm, rewards};
+const SCREENS = {home, routine, focus, games, simon, gng, odd, nums, mem, calm, rewards};
 function go(name){
   clearAll(); mode = 'child';
   if(!USER) return login('in');
   if(!S.pin) return setup();
   if(isLocked()) return lock();
-  if((name === 'odd' || name === 'nums') && !isPremium()) name = 'games';
+  if(['odd','nums','mem'].includes(name) && !isPremium()) name = 'games';
   SCREENS[name]();
 }
 
@@ -557,6 +568,7 @@ function games(){
     <button class="tile t1" onclick="go('gng')"><span>⭐</span>Pega-estrela<small>Toque só na estrela</small></button>
     ${gameTile('odd', 't2', '🔍', 'Ache o diferente', `Grade ${S.oddSize}×${S.oddSize}`)}
     ${gameTile('nums', 't4', '🔢', 'Siga os números', `Até ${S.numN}`)}
+    ${gameTile('mem', 't1 full', '🃏', 'Jogo da memória', `${S.memPairs} pares`)}
   </div><p class="hint">Jogos rapidinhos, de 2 a 5 minutos.</p>`);
   say('Escolha um jogo');
 }
@@ -751,6 +763,65 @@ function numEnd(){
   $('nmsg').textContent = '';
   say(t);
   const b = $('nbtn'); b.textContent = '🔁 Jogar de novo'; b.style.visibility = 'visible'; b.onclick = () => go('nums');
+}
+
+/* Jogo da memória: memória visual e atenção (achar os pares) */
+const MEM_EMOJIS = ['🐶','🐱','🦁','🐸','🐵','🐼','🐧','🦊','🐰','🐢','🦋','🐙'];
+function mem(){
+  view(backBar('Jogo da memória') + `<p class="lead" id="memmsg">Vire as cartas e encontre os pares!</p>
+  <div class="stage" id="mstage" style="height:auto;min-height:300px;padding:14px;cursor:default"></div>
+  <div class="row"><button class="pill big" id="mbtn" onclick="memStart()">▶️ Começar</button></div>
+  <p class="hint">Pares: <b id="mfound">0</b> de ${S.memPairs} · Jogadas: <b id="mmoves">0</b></p>`);
+  say('Vire duas cartas de cada vez e encontre os pares iguais!');
+}
+function memStart(){
+  $('mbtn').style.visibility = 'hidden';
+  const P = S.memPairs;
+  const pool = [...MEM_EMOJIS].sort(() => Math.random() - .5).slice(0, P);
+  const deck = [...pool, ...pool].sort(() => Math.random() - .5);
+  G = {deck, P, open:[], found:0, moves:0, busy:false};
+  const cols = deck.length <= 6 ? 3 : deck.length <= 16 ? 4 : 5;
+  $('mstage').innerHTML = `<div class="mem" style="grid-template-columns:repeat(${cols},1fr)">${deck.map((e,i) =>
+    `<button class="mc" id="mc${i}" onclick="memTap(${i})" aria-label="Carta ${i+1}"><span>${e}</span></button>`).join('')}</div>`;
+  $('memmsg').textContent = 'Vire duas cartas!';
+}
+function memTap(i){
+  if(!G.deck || G.busy) return;
+  const el = $('mc'+i);
+  if(!el || el.classList.contains('up') || el.classList.contains('ok')) return;
+  el.classList.add('up'); tone(520 + G.open.length*120, .1);
+  G.open.push(i);
+  if(G.open.length < 2) return;
+  G.moves++; $('mmoves').textContent = G.moves;
+  const [a, b] = G.open; G.open = [];
+  if(G.deck[a] === G.deck[b]){
+    [a,b].forEach(k => { const c = $('mc'+k); c.classList.remove('up'); c.classList.add('ok'); });
+    G.found++; $('mfound').textContent = G.found; tone(784,.14);
+    $('memmsg').textContent = rand(PRAISE);
+    if(G.found === G.P) T(memEnd, 600);
+  } else {
+    G.busy = true; $('memmsg').textContent = 'Não é par... guarde onde estão! 🧠';
+    T(() => {
+      [a,b].forEach(k => { const c = $('mc'+k); if(c){ c.classList.remove('up'); c.classList.add('no'); setTimeout(() => c.classList.remove('no'), 350); } });
+      G.busy = false; $('memmsg').textContent = 'Vire mais duas!';
+    }, 900);
+  }
+}
+function memEnd(){
+  const P = G.P, m = G.moves; G.deck = null;
+  // 100% = achou todos os pares com poucas jogadas (até 1,6 por par)
+  const score = Math.min(100, Math.round(P * 1.6 / m * 100));
+  logGame('mem', score, P);
+  S.memBest = Math.max(S.memBest, P);
+  if(m <= P * 1.6) S.memPairs = Math.min(10, P + 1);
+  else if(m > P * 2.6) S.memPairs = Math.max(3, P - 1);
+  const g = m <= P * 1.6 ? 3 : m <= P * 2.3 ? 2 : 1;
+  addStars(g); confetti(30); chime();
+  const t = `Você achou os ${P} pares em ${m} jogadas!`;
+  $('mstage').innerHTML = `<div class="center" style="padding:40px 16px"><div style="font-size:64px">🃏</div><p class="lead">${t}<br>+${g} ⭐</p></div>`;
+  $('memmsg').textContent = '';
+  say(t);
+  const b = $('mbtn'); b.textContent = '🔁 Jogar de novo'; b.style.visibility = 'visible'; b.onclick = () => go('mem');
 }
 
 /* ===== Cantinho da calma ===== */
@@ -967,9 +1038,9 @@ async function resetAll(){
 let RP = 7;
 const fmtD = d => d.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'});
 const wd = d => d.toLocaleDateString('pt-BR', {weekday:'short'}).replace('.','');
-const GAMES = {simon:['🎨','Memória das cores'], gng:['⭐','Pega-estrela'], odd:['🔍','Ache o diferente'], nums:['🔢','Siga os números']};
-function fmtLvl(g, l){ return g === 'simon' ? `nível ${l}` : g === 'gng' ? `${(l/1000).toFixed(2).replace('.',',')} s por item` : g === 'odd' ? `grade ${l}×${l}` : `de 1 até ${l}`; }
-const curLvl = g => ({simon:S.simonLen, gng:S.gngSpeed, odd:S.oddSize, nums:S.numN})[g];
+const GAMES = {simon:['🎨','Memória das cores'], gng:['⭐','Pega-estrela'], odd:['🔍','Ache o diferente'], nums:['🔢','Siga os números'], mem:['🃏','Jogo da memória']};
+function fmtLvl(g, l){ return g === 'simon' ? `nível ${l}` : g === 'gng' ? `${(l/1000).toFixed(2).replace('.',',')} s por item` : g === 'odd' ? `grade ${l}×${l}` : g === 'mem' ? `${l} pares` : `de 1 até ${l}`; }
+const curLvl = g => ({simon:S.simonLen, gng:S.gngSpeed, odd:S.oddSize, nums:S.numN, mem:S.memPairs})[g];
 function dayList(n, offset=0){ return [...Array(n)].map((_,i) => { const d = new Date(); d.setDate(d.getDate() - offset - (n-1) + i); return d; }); }
 const sumBy = (ks, o) => ks.reduce((a,k) => a + (o[k]||0), 0);
 function activeDays(){
