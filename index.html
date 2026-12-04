@@ -191,8 +191,8 @@ function save(){ if(USER) lsSet(dataKey(), S); if(CLOUD) CloudAuth.push(); }
 const CONFIG = {
   trialDays: 7,
   backend: {            // preencha para ligar o modo NUVEM
-    supabaseUrl: '',    // ex.: https://xxxx.supabase.co
-    supabaseAnonKey: '' // chave "anon public" do projeto (pode ficar no app)
+    supabaseUrl: 'https://cycewpzileanvxbiipyj.supabase.co',
+    supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5Y2V3cHppbGVhbnZ4YmlpcHlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDMxMTcsImV4cCI6MjExMTkxOTExN30.q-fVQ_sclfWbyL3IqEFp-3OGN7cnDEXxpWnIbMvVbKY' // chave pública "anon" (feita para ficar no app)
   },
   plans: [   // preços de exemplo: use os mesmos valores das ofertas criadas na Greenn
     {id:'mensal', name:'Mensal', price:'R$ 19,90', per:'/mês', checkout:''},  // link do checkout Greenn da oferta mensal

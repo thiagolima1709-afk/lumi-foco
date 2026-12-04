@@ -39,3 +39,13 @@ create policy "criar proprio progresso" on public.progresso
 drop policy if exists "atualizar proprio progresso" on public.progresso;
 create policy "atualizar proprio progresso" on public.progresso
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Permissões da API (projetos novos não expõem tabelas automaticamente).
+-- O app (usuário logado) só lê a assinatura e lê/grava o próprio progresso;
+-- a função do webhook usa a chave de serviço (service_role).
+revoke all on public.assinaturas from anon, authenticated;
+revoke all on public.progresso   from anon, authenticated;
+grant select                 on public.assinaturas to authenticated;
+grant select, insert, update on public.progresso   to authenticated;
+grant all                    on public.assinaturas to service_role;
+grant all                    on public.progresso   to service_role;

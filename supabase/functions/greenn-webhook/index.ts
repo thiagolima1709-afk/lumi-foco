@@ -25,6 +25,16 @@ const INATIVOS = new Set(["unpaid", "canceled", "cancelled", "refunded", "charge
 
 const resposta = (msg: string, status = 200) => new Response(msg, { status });
 
+// Chave de serviço: projetos antigos usam SUPABASE_SERVICE_ROLE_KEY; os novos, SUPABASE_SECRET_KEYS.
+function chaveServico(): string {
+  const legado = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legado) return legado;
+  try {
+    const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    return k.default ?? Object.values(k)[0] ?? "";
+  } catch { return ""; }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return resposta("Use POST", 405);
 
@@ -50,7 +60,7 @@ Deno.serve(async (req) => {
   // Status que não mudam o acesso (ex.: venda recusada ou aguardando boleto/Pix).
   if (!ATIVOS.has(status) && !INATIVOS.has(status)) return resposta(`Status ${status}: ignorado`);
 
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, chaveServico(), { auth: { persistSession: false } });
   const { error } = await sb.from("assinaturas").upsert({
     email,
     ativo: ATIVOS.has(status),

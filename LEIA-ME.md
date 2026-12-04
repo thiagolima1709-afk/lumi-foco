@@ -50,7 +50,7 @@ Pais criam a conta no app  ──►  tocam em "Assinar"  ──►  pagam no ch
 3. Na Greenn: **Produtos > Meus Produtos > ⚙️ > Entrega e integrações > + Adicionar entrega > Webhook > Adicionar**.
    - Ligue os eventos de **Assinatura**: paga, em trial, aguardando pagamento, não paga, cancelada e finalizada.
    - Em **Enviar para a URL**, coloque:
-     `https://SEU_PROJECT_REF.supabase.co/functions/v1/greenn-webhook?token=um-token-longo-e-aleatorio`
+     `https://cycewpzileanvxbiipyj.supabase.co/functions/v1/dynamic-service?token=SEU_TOKEN (veja LUMI-FOCO-SEGREDOS.txt em Downloads)`
    - Clique em **Criar Liberação** e use o **webhook de teste** do painel para conferir.
 
 ### 4. Configurar e hospedar o app
