@@ -33,7 +33,9 @@ Pais criam a conta no app  ──►  tocam em "Assinar"  ──►  pagam no ch
 ### 2. Criar o projeto no Supabase
 1. Crie uma conta e um projeto em supabase.com.
 2. Vá em **SQL Editor**, cole o arquivo `supabase/schema.sql` e clique em **Run**.
-3. Em **Authentication > Providers > Email**, deixe **"Confirm email" LIGADO**. Isso é obrigatório: sem a confirmação, alguém poderia criar uma conta com o e-mail de outra pessoa que já pagou.
+3. Em **Authentication > Sign In / Providers**, a opção **"Confirm email" está DESLIGADA** (decisão de 04/12/2026). O e-mail padrão do Supabase no plano grátis só envia para a equipe do projeto e no máximo 2 por hora, então os clientes não receberiam o link de confirmação.
+   - Risco: alguém poderia criar uma conta com o e-mail de um cliente que pagou mas ainda não criou a conta. Por isso, oriente sempre: **crie a conta no app primeiro, depois assine**.
+   - "Esqueci minha senha" também depende de e-mail e não chega aos clientes. Para ligar a confirmação de novo e fazer a recuperação de senha funcionar, configure um SMTP próprio (por exemplo, Brevo, grátis até 300 e-mails por dia) em **Authentication > Emails > SMTP Settings**.
 4. Em **Authentication > URL Configuration**, coloque o endereço do app (passo 4) em **Site URL** e em **Redirect URLs**.
 5. Em **Project Settings > API**, copie a **Project URL** e a chave **anon public**.
 
