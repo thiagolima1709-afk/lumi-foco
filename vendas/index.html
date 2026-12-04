@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumi Foco: foco, rotina e calma para crianças</title>
+<meta name="description" content="App infantil que ajuda crianças de 6 a 12 anos a treinar o foco, organizar a rotina e se acalmar, com relatório de progresso para os pais.">
+<meta property="og:title" content="Lumi Foco: foco, rotina e calma para crianças">
+<meta property="og:description" content="Jogos de atenção, rotina visual, timer de foco e relatório para os pais. Teste 7 dias grátis.">
+<meta property="og:image" content="https://thiagolima1709-afk.github.io/lumi-foco/vendas/capa.png">
+<meta name="theme-color" content="#F6F2EA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caloroso, simples, falando com pais cansados e esperançosos
+   IDEA: a página se comporta como o próprio app: cartões redondos, estrelas, a Lumi guiando
+   PICTURE: um celular mostrando o app de verdade, com a Lumi saindo da tela
+   COLOUR/TYPE: creme, teal #3E8E9E, amarelo Lumi #FFD166, pastéis das telas · Nunito
+   LAYOUT: herói com celular, faixas cheias, planos lado a lado, FAQ em sanfona */
+:root{--bg:#F6F2EA;--ink:#2D3142;--muted:#5E6274;--teal:#3E8E9E;--teal-d:#2C6B77;--sun:#FFD166;--t1:#FFE1B8;--t2:#CDEBD9;--t3:#D6E0F7;--t4:#F7D6E0;--card:#fff;--r:26px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,58px);font-weight:900;letter-spacing:-.5px}
+h2{font-size:clamp(30px,4.4vw,44px);font-weight:900;letter-spacing:-.3px}
+h3{font-size:21px;font-weight:800}
+p{margin:0}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.in{max-width:1140px;margin:0 auto}
+.center{text-align:center}
+.lead{font-size:clamp(18px,2.2vw,21px);color:var(--muted);font-weight:600;max-width:640px}
+.center .lead{margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:16px 30px;border-radius:999px;background:var(--teal);color:#fff;font-weight:900;font-size:19px;text-decoration:none;box-shadow:0 5px 0 var(--teal-d);transition:transform .1s;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--teal-d)}
+.btn.soft{background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(45,49,66,.12)}
+.btn:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.center .cta-row{justify-content:center}
+.small{font-size:14px;color:var(--muted);font-weight:700;margin-top:14px}
+
+/* topo */
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px max(5vw,18px);max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;text-decoration:none}
+.logo svg{width:40px;height:40px}
+.top .btn{min-height:46px;padding:10px 20px;font-size:16px;box-shadow:0 4px 0 var(--teal-d)}
+
+/* herói */
+.hero{padding-top:20px;position:relative;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;margin-bottom:18px}
+.hero h1 span{color:var(--teal)}
+.hero .lead{margin-top:18px}
+.checks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px;font-weight:700}
+.checks li{display:flex;gap:10px;align-items:flex-start}
+.checks li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;background:#6CC48B;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:900;margin-top:2px}
+.stage{position:relative;min-height:560px;display:grid;place-items:center}
+.blob{position:absolute;border-radius:50%}
+.phone{position:relative;width:290px;height:580px;background:#1E2130;border-radius:46px;padding:12px;box-shadow:0 30px 60px rgba(45,49,66,.25)}
+.screen{width:100%;height:100%;background:var(--bg);border-radius:36px;overflow:hidden;padding:18px 14px;display:flex;flex-direction:column;gap:12px}
+.s-top{display:flex;justify-content:space-between;align-items:center}
+.s-ic{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:18px}
+.s-star{background:#fff;border-radius:999px;padding:6px 12px;font-weight:900;font-size:15px}
+.s-hello{display:flex;gap:8px;align-items:center}
+.s-hello svg{width:64px;height:64px;flex:none}
+.s-bub{background:#fff;border-radius:16px;padding:8px 10px;font-size:13px;font-weight:800;line-height:1.3}
+.s-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.s-t{border-radius:18px;padding:14px 6px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:900;font-size:13px;text-align:center}
+.s-t b{font-size:32px;line-height:1}
+.s-wide{background:#fff;border-radius:18px;padding:12px;font-weight:900;font-size:13px;text-align:center}
+.float{position:absolute;background:#fff;border-radius:20px;padding:12px 16px;font-weight:900;font-size:16px;box-shadow:0 12px 26px rgba(45,49,66,.14);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.float .ok{width:28px;height:28px;border-radius:50%;background:#6CC48B;color:#fff;display:grid;place-items:center;font-size:15px}
+.f1{left:0;top:90px}.f2{right:10px;top:40px}.f3{left:10px;bottom:70px}
+.lumi-big{position:absolute;width:150px;right:-6px;bottom:30px;filter:drop-shadow(0 14px 14px rgba(45,49,66,.18));animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+/* dor */
+.pain{background:#fff}
+.pain-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.pain-card{background:var(--bg);border-radius:var(--r);padding:24px}
+.pain-card .em{font-size:38px}
+.pain-card h3{margin:10px 0 6px}
+.pain-card p{color:var(--muted);font-weight:600}
+.bridge{margin-top:36px;font-size:clamp(20px,2.6vw,26px);font-weight:900;text-align:center;text-wrap:balance}
+.bridge span{background:linear-gradient(transparent 60%,var(--sun) 60%)}
+
+/* recursos */
+.feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.feat{border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:10px}
+.feat .em{font-size:44px;line-height:1}
+.feat p{font-weight:600;color:#3d4154}
+.feat.wide{grid-column:span 2}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.game{background:rgba(255,255,255,.7);border-radius:16px;padding:12px;font-weight:700;font-size:15px}
+.game b{display:block;font-size:16px}
+
+/* pais */
+.parents{background:var(--ink);color:#fff}
+.parents .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.parents .lead{color:#C9CCDA}
+.parents .checks li::before{background:var(--sun);color:var(--ink)}
+.report{background:#fff;color:var(--ink);border-radius:28px;padding:22px;box-shadow:0 24px 50px rgba(0,0,0,.3)}
+.report h3{font-size:17px;margin-bottom:12px}
+.rp-sum{background:var(--bg);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.kpi{background:var(--bg);border-radius:14px;padding:10px;font-size:12px;font-weight:800;color:var(--muted)}
+.kpi b{display:block;font-size:24px;color:var(--ink);line-height:1.1}
+.kpi i{font-style:normal;color:#2E8B57}
+.bars{display:flex;align-items:flex-end;gap:7px;height:110px;padding-top:6px}
+.bars div{flex:1;background:var(--teal);border-radius:8px 8px 3px 3px}
+.days{display:flex;gap:7px;font-size:11px;color:var(--muted);font-weight:800;margin-top:4px}
+.days span{flex:1;text-align:center}
+.sample{font-size:12px;color:var(--muted);margin-top:10px;font-weight:700}
+
+/* como funciona */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px;counter-reset:s}
+.step{background:#fff;border-radius:var(--r);padding:26px;position:relative}
+.step::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-weight:900;font-size:20px;margin-bottom:12px}
+.step p{color:var(--muted);font-weight:600;margin-top:6px}
+
+/* planos */
+.plans-band{background:linear-gradient(180deg,var(--bg) 0,#EAF4F2 100%)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:22px;justify-content:center;margin-top:40px}
+.plan{background:#fff;border-radius:30px;padding:32px 26px;text-align:center;position:relative;border:3px solid transparent;display:flex;flex-direction:column;gap:6px}
+.plan.best{border-color:var(--teal);box-shadow:0 20px 40px rgba(62,142,158,.2)}
+.tag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--sun);border-radius:999px;padding:5px 16px;font-weight:900;font-size:14px;white-space:nowrap}
+.plan h3{font-size:22px}
+.price{font-size:46px;font-weight:900;line-height:1.1;margin-top:8px;white-space:nowrap}
+.price small{font-size:18px;color:var(--muted);font-weight:800}
+.per{color:var(--muted);font-weight:700;font-size:15px;min-height:24px}
+.plan .btn{margin-top:16px;width:100%}
+.incl{list-style:none;padding:0;margin:22px auto 0;max-width:620px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;font-weight:700;font-size:15px}
+.incl li::before{content:"⭐ "}
+.guarantee{display:flex;gap:16px;align-items:center;background:#fff;border-radius:var(--r);padding:20px 24px;max-width:700px;margin:34px auto 0}
+.guarantee .em{font-size:44px;flex:none}
+.guarantee p{font-weight:600;color:var(--muted)}
+.guarantee b{color:var(--ink)}
+
+/* faq */
+.faq{max-width:780px;margin:36px auto 0;display:grid;gap:12px}
+details{background:#fff;border-radius:20px;padding:0 22px}
+summary{cursor:pointer;list-style:none;font-weight:800;font-size:18px;padding:18px 30px 18px 0;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:0;top:14px;font-size:26px;color:var(--teal);font-weight:900}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 18px;color:var(--muted);font-weight:600}
+
+/* final */
+.final{background:var(--teal);color:#fff;text-align:center}
+.final .lead{color:#DDF0F2}
+.final .btn{background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.final svg{width:120px;margin:0 auto 14px}
+footer{padding:30px max(5vw,18px);text-align:center;font-size:14px;color:var(--muted);font-weight:600}
+footer p+p{margin-top:8px}
+.note{max-width:760px;margin:0 auto}
+
+/* barra fixa no celular */
+.sticky{display:none}
+
+@media(max-width:900px){
+  .hero .in,.parents .in{grid-template-columns:minmax(0,1fr)}
+  .stage{min-height:520px}
+  .pain-grid,.feat-grid,.steps{grid-template-columns:minmax(0,1fr)}
+  .feat.wide{grid-column:auto}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  .top .btn{display:none}
+  .phone{width:250px;height:500px;border-radius:40px}
+  .screen{border-radius:30px}
+  .s-t{min-height:86px}
+  .float{font-size:14px;padding:10px 12px}
+  .stage{min-height:600px;align-content:start;padding-top:10px}
+  .f1{top:auto;bottom:0;left:0}
+  .f2{top:auto;bottom:0;right:0}
+  .f3{display:none}
+  .lumi-big{bottom:70px}
+  .lumi-big{width:110px;right:0}
+  .plans{grid-template-columns:minmax(0,1fr)}
+  .incl{grid-template-columns:minmax(0,1fr)}
+  .games{grid-template-columns:minmax(0,1fr)}
+  .kpi b{font-size:20px}
+  .cta-row .btn{width:100%}
+  .sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;gap:10px;align-items:center;justify-content:space-between;background:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 10px 30px rgba(45,49,66,.25);font-weight:900;font-size:14px;transform:translateY(140%);transition:transform .3s}
+  .sticky.on{transform:none}
+  .sticky .btn{min-height:46px;padding:10px 18px;font-size:16px;box-shadow:none}
+  footer{padding-bottom:100px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lumi" viewBox="0 0 120 120">
+    <ellipse cx="30" cy="52" rx="20" ry="12" fill="#CFE8F5" opacity=".95" transform="rotate(-25 30 52)"/>
+    <ellipse cx="90" cy="52" rx="20" ry="12" fill="#CFE8F5" opacity=".95" transform="rotate(25 90 52)"/>
+    <path d="M52 36 Q48 24 41 19" stroke="#2D3142" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M68 36 Q72 24 79 19" stroke="#2D3142" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="41" cy="19" r="4" fill="#FFB703"/><circle cx="79" cy="19" r="4" fill="#FFB703"/>
+    <circle cx="60" cy="70" r="36" fill="#FFD166"/>
+    <ellipse cx="60" cy="92" rx="20" ry="11" fill="#FFF1B8" opacity=".9"/>
+    <circle cx="47" cy="64" r="6" fill="#2D3142"/><circle cx="73" cy="64" r="6" fill="#2D3142"/>
+    <circle cx="49" cy="62" r="2" fill="#fff"/><circle cx="75" cy="62" r="2" fill="#fff"/>
+    <circle cx="39" cy="77" r="5" fill="#F4A3A3" opacity=".6"/><circle cx="81" cy="77" r="5" fill="#F4A3A3" opacity=".6"/>
+    <path d="M51 78 Q60 87 69 78" stroke="#2D3142" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <a class="logo" href="#"><svg><use href="#lumi"/></svg>Lumi Foco</a>
+  <a class="btn" href="#planos">Quero assinar</a>
+</header>
+
+<section class="band hero">
+  <div class="blob" style="width:520px;height:520px;background:var(--t1);right:-160px;top:-120px;opacity:.7"></div>
+  <div class="blob" style="width:420px;height:420px;background:var(--t2);left:-200px;bottom:-200px;opacity:.6"></div>
+  <div class="in" style="position:relative">
+    <div>
+      <span class="pill">🌟 Para crianças de 6 a 12 anos</span>
+      <h1>Mais <span>foco</span>, rotina e calma, de um jeito que a criança <span>gosta</span>.</h1>
+      <p class="lead">O Lumi Foco é um app com jogos rápidos, rotina visual e timer de foco. A criança se diverte enquanto treina a atenção, e você acompanha a evolução num relatório simples.</p>
+      <ul class="checks">
+        <li>Atividades de 2 a 15 minutos, feitas para quem se distrai fácil</li>
+        <li>Recompensas que motivam a terminar as tarefas do dia</li>
+        <li>Relatório para os pais, pronto para enviar à escola ou ao terapeuta</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn" href="#planos">Quero o Lumi Foco</a>
+        <a class="btn soft" href="#recursos">Ver o que tem no app</a>
+      </div>
+      <p class="small">Funciona no celular, tablet e computador · Sem anúncios</p>
+    </div>
+    <div class="stage" aria-label="Tela inicial do app Lumi Foco">
+      <div class="phone">
+        <div class="screen">
+          <div class="s-top"><span class="s-ic">👨‍👩‍👧</span><span class="s-star">⭐ 38</span></div>
+          <div class="s-hello"><svg><use href="#lumi"/></svg><div class="s-bub">Oi! Eu sou a Lumi. O que vamos fazer agora?</div></div>
+          <div class="s-grid">
+            <div class="s-t" style="background:var(--t1)"><b>📋</b>Minha rotina</div>
+            <div class="s-t" style="background:var(--t2)"><b>⏳</b>Hora do foco</div>
+            <div class="s-t" style="background:var(--t3)"><b>🎮</b>Jogos</div>
+            <div class="s-t" style="background:var(--t4)"><b>🫧</b>Cantinho da calma</div>
+          </div>
+          <div class="s-wide">🎁 Prêmios e roupas da Lumi</div>
+        </div>
+      </div>
+      <div class="float f1"><span class="ok">✔</span>Escovar os dentes</div>
+      <div class="float f2">⭐ +3 estrelas</div>
+      <div class="float f3">⏳ 10 min de foco!</div>
+      <svg class="lumi-big"><use href="#lumi"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="band pain">
+  <div class="in center">
+    <h2>Você conhece essa rotina?</h2>
+    <div class="pain-grid">
+      <div class="pain-card"><div class="em">📚</div><h3>A lição não sai</h3><p>Cinco minutos depois de sentar, a atenção já foi para outro lugar.</p></div>
+      <div class="pain-card"><div class="em">🔁</div><h3>Pedir tudo várias vezes</h3><p>"Escova os dentes", "arruma a mochila"... e o dia vira uma sequência de lembretes.</p></div>
+      <div class="pain-card"><div class="em">🌧️</div><h3>Frustração que vira choro</h3><p>Quando algo dá errado, fica difícil se acalmar e recomeçar.</p></div>
+    </div>
+    <p class="bridge">O Lumi Foco transforma esses momentos em <span>pequenas vitórias</span> que a criança quer repetir.</p>
+  </div>
+</section>
+
+<section class="band" id="recursos">
+  <div class="in">
+    <div class="center">
+      <h2>Tudo o que vem no app</h2>
+      <p class="lead" style="margin-top:14px">A Lumi, uma vaga-lume simpática, guia a criança em cada atividade, com instruções faladas e muitos elogios.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat" style="background:var(--t1)"><span class="em">📋</span><h3>Rotina visual</h3><p>Cartões com desenhos para cada tarefa do dia. A criança marca o que fez, ganha estrelas e vê a barra de progresso encher.</p></div>
+      <div class="feat" style="background:var(--t2)"><span class="em">⏳</span><h3>Hora do foco</h3><p>Timer de 5, 10 ou 15 minutos para a lição. A barra vai diminuindo, sem números estressantes, e no fim tem uma pausa ativa.</p></div>
+      <div class="feat" style="background:var(--t4)"><span class="em">🫧</span><h3>Cantinho da calma</h3><p>Respiração guiada com um balão que enche e esvazia, e um espaço para a criança dizer como está se sentindo.</p></div>
+      <div class="feat wide" style="background:var(--t3)"><span class="em">🎮</span><h3>4 jogos de atenção que se ajustam à criança</h3><p>Partidas de 2 a 5 minutos. Ficam mais difíceis quando ela acerta e mais fáceis quando erra, para nunca desanimar.</p>
+        <div class="games">
+          <div class="game"><b>🎨 Memória das cores</b>Memória de trabalho</div>
+          <div class="game"><b>⭐ Pega-estrela</b>Autocontrole: toque ou espere</div>
+          <div class="game"><b>🔍 Ache o diferente</b>Atenção visual</div>
+          <div class="game"><b>🔢 Siga os números</b>Atenção contínua e sequência</div>
+        </div>
+      </div>
+      <div class="feat" style="background:#fff"><span class="em">🎁</span><h3>Recompensas</h3><p>Estrelas para vestir a Lumi com laço, óculos e coroa, ou trocar por prêmios reais que você define.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band parents">
+  <div class="in">
+    <div>
+      <h2>Você acompanha cada passo</h2>
+      <p class="lead" style="margin-top:14px">Na Área dos pais, protegida por PIN, você vê a evolução de verdade, não só o tempo de tela.</p>
+      <ul class="checks">
+        <li>Resumo escrito automaticamente sobre a semana ou o mês</li>
+        <li>Minutos de foco, tarefas feitas e dias seguidos de uso</li>
+        <li>Evolução em cada jogo e humor registrado pela criança</li>
+        <li>Botão para copiar o relatório e mandar no WhatsApp</li>
+        <li>Você monta a rotina, cria os prêmios e limita o tempo de uso</li>
+      </ul>
+    </div>
+    <div class="report" aria-label="Exemplo do relatório para os pais">
+      <h3>📝 Resumo dos últimos 7 dias</h3>
+      <p class="rp-sum">Nos últimos 7 dias, Bia usou o app em 7 de 7 dias, focou 100 minutos e concluiu 30 tarefas da rotina. Foram 35 minutos de foco a mais que na semana anterior.</p>
+      <div class="kpis">
+        <div class="kpi">⏳ Foco<b>100 min</b><i>▲ 54%</i></div>
+        <div class="kpi">✅ Tarefas<b>30</b><i>▲ 43%</i></div>
+        <div class="kpi">🔥 Seguidos<b>9 dias</b>&nbsp;</div>
+      </div>
+      <div class="bars"><div style="height:45%"></div><div style="height:80%"></div><div style="height:62%"></div><div style="height:45%"></div><div style="height:100%"></div><div style="height:70%"></div><div style="height:55%"></div></div>
+      <div class="days"><span>sex</span><span>sáb</span><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span></div>
+      <p class="sample">Exemplo com dados fictícios.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in center">
+    <h2>Como funciona</h2>
+    <div class="steps" style="text-align:left">
+      <div class="step"><h3>Assine com seu e-mail</h3><p>Escolha o plano e pague com Pix, cartão ou boleto no checkout seguro.</p></div>
+      <div class="step"><h3>Crie sua conta no app</h3><p>Use o mesmo e-mail da compra. O acesso Premium é liberado automaticamente.</p></div>
+      <div class="step"><h3>Monte a rotina e pronto</h3><p>Em 2 minutos você coloca o nome da criança, as tarefas do dia e os prêmios. Não precisa instalar nada.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band plans-band" id="planos">
+  <div class="in center">
+    <h2>Escolha seu plano</h2>
+    <p class="lead" style="margin-top:14px">Acesso completo a todos os recursos. Cancele quando quiser.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Mensal</h3>
+        <div class="price">R$ 19,90<small>/mês</small></div>
+        <p class="per">Renova todo mês</p>
+        <a class="btn soft" data-checkout="mensal" href="#planos">Assinar mensal</a>
+      </div>
+      <div class="plan best">
+        <span class="tag">Mais escolhido · Economize 37%</span>
+        <h3>Anual</h3>
+        <div class="price">R$ 149,90<small>/ano</small></div>
+        <p class="per">Equivale a R$ 12,49 por mês</p>
+        <a class="btn" data-checkout="anual" href="#planos">Assinar anual</a>
+      </div>
+    </div>
+    <ul class="incl">
+      <li>Rotina visual e Hora do foco</li>
+      <li>Os 4 jogos de atenção</li>
+      <li>Cantinho da calma</li>
+      <li>Relatório de 7 e 30 dias</li>
+      <li>Prêmios e roupas da Lumi</li>
+      <li>Celular, tablet e computador</li>
+    </ul>
+    <div class="guarantee" style="text-align:left">
+      <span class="em">🛡️</span>
+      <p><b>Garantia de 7 dias.</b> Se não for para vocês, peça o reembolso em até 7 dias após a compra e devolvemos o valor pago.</p>
+    </div>
+    <p class="small">Quer conhecer antes? <a href="https://thiagolima1709-afk.github.io/lumi-foco/">Crie sua conta e teste 7 dias grátis</a>.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in center">
+    <h2>Perguntas frequentes</h2>
+    <div class="faq" style="text-align:left">
+      <details><summary>Precisa instalar alguma coisa?</summary><p>Não. O Lumi Foco abre direto no navegador do celular, tablet ou computador. Você pode salvar o atalho na tela inicial para abrir como um app.</p></details>
+      <details><summary>Para qual idade é indicado?</summary><p>Para crianças de 6 a 12 anos. As instruções são faladas pela Lumi, então crianças que ainda estão aprendendo a ler também conseguem usar.</p></details>
+      <details><summary>Como recebo o acesso depois de pagar?</summary><p>Crie sua conta no app com o mesmo e-mail usado na compra. O Premium é liberado automaticamente, em geral em poucos minutos.</p></details>
+      <details><summary>O app substitui o tratamento do meu filho?</summary><p>Não. O Lumi Foco é uma ferramenta de apoio para treinar foco, rotina e calma em casa. Ele não faz diagnóstico e não substitui médicos, psicólogos ou outros profissionais. O relatório pode ajudar na conversa com eles.</p></details>
+      <details><summary>É seguro para a criança?</summary><p>Sim. Não tem anúncios, links externos nem chat com outras pessoas. A Área dos pais é protegida por PIN.</p></details>
+      <details><summary>Posso cancelar quando quiser?</summary><p>Sim. A assinatura pode ser cancelada a qualquer momento e o acesso continua até o fim do período pago. Nos primeiros 7 dias você também tem a garantia de reembolso.</p></details>
+      <details><summary>Quais são as formas de pagamento?</summary><p>O pagamento é feito pelo checkout seguro da Greenn, com as opções que aparecem lá, como Pix, cartão de crédito e boleto.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="in">
+    <svg><use href="#lumi"/></svg>
+    <h2>A Lumi está esperando para começar</h2>
+    <p class="lead" style="margin:14px auto 0">Pequenas vitórias todos os dias, e você acompanhando de perto.</p>
+    <div class="cta-row"><a class="btn" href="#planos">Escolher meu plano</a></div>
+  </div>
+</section>
+
+<footer>
+  <p class="note">O Lumi Foco é uma ferramenta de apoio e não substitui o acompanhamento de médicos, psicólogos ou outros profissionais.</p>
+  <p>© <span id="ano"></span> Lumi Foco · Pagamento processado pela Greenn</p>
+</footer>
+
+<div class="sticky" id="sticky"><span>A partir de R$ 12,49/mês</span><a class="btn" href="#planos">Assinar</a></div>
+
+<script>
+{
+  /* Cole aqui os links de checkout das ofertas criadas na Greenn */
+  const CHECKOUT = {
+    mensal: '',
+    anual: ''
+  };
+  document.querySelectorAll('[data-checkout]').forEach(a => {
+    const url = CHECKOUT[a.dataset.checkout];
+    if(url){ a.href = url; a.rel = 'noopener'; }
+  });
+  document.getElementById('ano').textContent = new Date().getFullYear();
+  const st = document.getElementById('sticky'), plans = document.getElementById('planos');
+  const upd = () => {
+    const r = plans.getBoundingClientRect();
+    const inPlans = r.top < innerHeight && r.bottom > 0;
+    st.classList.toggle('on', scrollY > 500 && !inPlans);
+  };
+  addEventListener('scroll', upd, {passive:true}); upd();
+}
+</script>
+</body>
+</html>
