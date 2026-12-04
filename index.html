@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F2EA">
 <title>Lumi Foco</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lumi Foco">
 <style>
 :root{--bg:#F6F2EA;--ink:#2D3142;--muted:#6B6F80;--teal:#3E8E9E;--teal-d:#2C6B77;--t1:#FFE1B8;--t2:#CDEBD9;--t3:#D6E0F7;--t4:#F7D6E0;--r:24px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -971,7 +976,7 @@ const PT = {
       <div class="li">Nome<span class="acts">${esc(u.name || '—')}</span></div>
       <div class="li">E-mail<span class="acts">${esc(USER)}</span></div>
       <div class="li">Plano<span class="acts"><b class="badge ${ps.premium?'prem':''}">${ps.label}</b></span></div>
-      <div class="row" style="justify-content:flex-start;margin-bottom:0"><button class="pill soft small" onclick="logout()">Sair da conta</button></div></div>
+      <div class="row" style="justify-content:flex-start;margin-bottom:0"><button class="pill soft small" onclick="logout()">Sair da conta</button>${isInstalled() ? '' : '<button class="pill soft small" onclick="installApp()">📲 Baixar o app</button>'}</div></div>
     <div class="card"><h3>⭐ Lumi Foco Premium</h3><ul class="tips">${CONFIG.benefits.map(b => `<li>${b}</li>`).join('')}</ul>
       <div class="plans">${CONFIG.plans.map(p => `<div class="plan ${cur(p.id)?'cur':''}">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}<b>${p.name}</b><div class="price">${p.price}<small>${p.per}</small></div><button class="pill small" onclick="subscribe('${p.id}')" ${cur(p.id)?'disabled':''}>${cur(p.id) ? 'Plano atual' : 'Assinar'}</button></div>`).join('')}</div>
       ${CLOUD ? `<div class="row" style="justify-content:flex-start;margin:4px 0"><button class="pill soft small" onclick="syncSub()">🔄 Já assinei, atualizar</button></div>` : ''}
@@ -1131,6 +1136,7 @@ function login(tab){
          : `<p class="hint"><button class="link" onclick="forgotPw()">Esqueci minha senha</button></p>`}
   </div>
   ${CLOUD ? '' : `<div class="card center"><p class="hint" style="margin:0 0 10px">Só quer conhecer o app?</p><button class="pill soft" onclick="demoLogin()">👀 Entrar com a conta de teste</button><p class="hint" style="margin:10px 0 0;font-size:14px">Vem com 14 dias de dados de exemplo · PIN dos pais: ${DEMO.pin}</p></div>`}
+  ${installBtn()}
   <p class="hint">Área para adultos: pais ou responsáveis.</p>`);
 }
 async function doAuth(up){
@@ -1188,6 +1194,32 @@ async function cancelSub(){
 async function syncSub(){
   await CloudAuth.refresh(); parents('conta');
   toast(SUB && SUB.ativo ? 'Premium ativo! ⭐' : 'Ainda não encontramos a assinatura. Pode levar alguns minutos.');
+}
+
+/* ===== Baixar o app (instalar na tela inicial) ===== */
+let installEvt = null;
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { installEvt = null; toast('📲 App instalado! Procure a Lumi na tela inicial.'); });
+if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+function installBtn(){
+  if(isInstalled()) return '';
+  return `<div class="card center"><p class="hint" style="margin:0 0 10px">Use como um aplicativo, com ícone na tela inicial.</p><button class="pill soft" onclick="installApp()">📲 Baixar o app</button></div>`;
+}
+async function installApp(){
+  if(installEvt){
+    installEvt.prompt();
+    const r = await installEvt.userChoice.catch(() => null);
+    if(r && r.outcome === 'accepted') installEvt = null;
+    return;
+  }
+  const how = isIOS()
+    ? 'No iPhone ou iPad: abra este site no Safari, toque em Compartilhar (o quadrado com a seta para cima) e depois em "Adicionar à Tela de Início".'
+    : /android/i.test(navigator.userAgent)
+      ? 'No Android: toque no menu ⋮ do navegador (Chrome) e depois em "Instalar app" ou "Adicionar à tela inicial".'
+      : 'No computador: clique no ícone de instalar na barra de endereço do Chrome ou do Edge (um monitor com uma seta), ou no menu ⋮ > "Instalar Lumi Foco".';
+  await ask(how, 'Entendi');
 }
 
 /* ===== Início ===== */
