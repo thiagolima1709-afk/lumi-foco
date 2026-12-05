@@ -248,6 +248,14 @@ footer p+p{margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<!-- Meta Pixel (Pixel Mamãe+) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1104715109271366');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1104715109271366&ev=PageView&noscript=1" alt=""></noscript>
+<!-- Fim do Meta Pixel -->
 </head>
 <body>
 
@@ -593,6 +601,10 @@ footer p+p{margin-top:8px}
     a.href = url || APP;
     if(url) a.rel = 'noopener';
   });
+  /* Eventos do Pixel: clique no checkout e clique no teste grátis */
+  const px = (ev, data) => { if(window.fbq) fbq('track', ev, data); };
+  document.querySelectorAll('[data-checkout]').forEach(a => a.addEventListener('click', () => px('InitiateCheckout', {value: 47, currency: 'BRL', content_name: 'Lumi Foco Anual'})));
+  document.querySelectorAll('[data-cta]').forEach(a => a.addEventListener('click', () => px('Lead', {content_name: 'Teste grátis 7 dias'})));
   document.getElementById('ano').textContent = new Date().getFullYear();
   const st = document.getElementById('sticky'), offer = document.getElementById('oferta');
   const upd = () => {

@@ -163,6 +163,14 @@ label{font-weight:700}
 .dlg p{font-size:18px;font-weight:700;margin:0 0 6px;text-align:center;line-height:1.4}
 body.calm *:not(.balloon){animation:none!important;transition:none!important}
 </style>
+<!-- Meta Pixel (Pixel Mamãe+) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1104715109271366');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1104715109271366&ev=PageView&noscript=1" alt=""></noscript>
+<!-- Fim do Meta Pixel -->
 </head>
 <body>
 <div id="app"></div>
@@ -1158,7 +1166,7 @@ async function doAuth(up){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw 'Digite um e-mail válido.';
     if(p.length < 6) throw 'A senha precisa ter pelo menos 6 caracteres.';
     $('lbtn').disabled = true;
-    if(up){ const n = $('lname').value.trim(); if(!n) throw 'Digite seu nome.'; await Auth.signUp(n, e, p); }
+    if(up){ const n = $('lname').value.trim(); if(!n) throw 'Digite seu nome.'; await Auth.signUp(n, e, p); if(window.fbq){ fbq('track', 'CompleteRegistration'); fbq('track', 'StartTrial', {value: 0, currency: 'BRL', predicted_ltv: 47}); } }
     else await Auth.signIn(e, p);
     greeted = false; applySettings(); go('home');
     if(up) setTimeout(() => toast(`Bem-vindo! ${CONFIG.trialDays} dias de Premium grátis 🎉`), 300);
@@ -1202,6 +1210,7 @@ async function subscribe(id){
   if(CLOUD){
     if(!p.checkout) return toast('Falta o link do checkout da Greenn em CONFIG.plans');
     if(!(await ask(`Você vai para o pagamento seguro da Greenn. Use o mesmo e-mail desta conta (${USER}) na compra.`, 'Ir para o pagamento'))) return;
+    if(window.fbq) fbq('track', 'InitiateCheckout', {value: 47, currency: 'BRL', content_name: 'Lumi Foco ' + p.name});
     window.open(p.checkout, '_blank', 'noopener');
     return toast('Depois de pagar, toque em "Já assinei, atualizar".');
   }
