@@ -26,7 +26,7 @@ Pais criam a conta no app  ──►  tocam em "Assinar"  ──►  pagam no ch
 ## Passo a passo
 
 ### 1. Criar o produto na Greenn
-1. Crie um produto do tipo **assinatura** e duas ofertas: **Mensal** e **Anual**. Os preços no app (R$ 19,90 e R$ 149,90) são exemplos; use os seus.
+1. Crie um produto do tipo **assinatura** e duas ofertas: **Mensal** e **Anual**. Os preços no app (R$ 19,90 por mês e R$ 47 por ano) precisam ser iguais aos das ofertas na Greenn.
 2. Copie o **link de checkout** de cada oferta.
 3. Na página de obrigado do produto, coloque o endereço do app com `#obrigado` no final. Exemplo: `https://seu-app.netlify.app/#obrigado`.
 
