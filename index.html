@@ -148,7 +148,7 @@ label{font-weight:700}
 .spark{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:6px}
 .spark i{flex:1;max-width:18px;background:#9DB6EC;border-radius:4px}
 .bars.many{gap:3px}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 8px}
 .plan{position:relative;border:2px solid #e2ded5;border-radius:18px;padding:18px 10px 14px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
 .plan.cur{border-color:var(--teal);background:#E5F2F4}
 .price{font-size:24px;font-weight:800}.price small{font-size:14px;color:var(--muted)}
@@ -216,8 +216,7 @@ const CONFIG = {
     supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5Y2V3cHppbGVhbnZ4YmlpcHlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDMxMTcsImV4cCI6MjExMTkxOTExN30.q-fVQ_sclfWbyL3IqEFp-3OGN7cnDEXxpWnIbMvVbKY' // chave pública "anon" (feita para ficar no app)
   },
   plans: [   // preços de exemplo: use os mesmos valores das ofertas criadas na Greenn
-    {id:'mensal', name:'Mensal', price:'R$ 19,90', per:'/mês', checkout:''},  // link do checkout Greenn da oferta mensal
-    {id:'anual',  name:'Anual',  price:'R$ 47,00', per:'/ano', tag:'Economize 80%', checkout:'https://payfast.greenn.com.br/210100/offer/aSSDvo'}  // link da oferta anual
+    {id:'anual',  name:'Anual',  price:'R$ 47,00', per:'/ano', tag:'R$ 3,92 por mês', checkout:'https://payfast.greenn.com.br/210100/offer/aSSDvo'}  // link da oferta anual
   ],
   benefits: ['Os 5 jogos com dificuldade automática (inclui Ache o diferente, Siga os números e Jogo da memória)', 'Relatório de 30 dias para acompanhar a evolução', 'Todos os recursos de rotina, foco e calma']
 };
