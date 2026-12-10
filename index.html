@@ -222,7 +222,8 @@ function save(){ if(USER) lsSet(dataKey(), S); if(CLOUD) CloudAuth.push(); }
       A Greenn avisa o servidor (webhook) a cada pagamento/cancelamento, e o app
       libera o Premium para o e-mail que comprou. Passo a passo no LEIA-ME.md. */
 const CONFIG = {
-  trialDays: 7,
+  trialDays: 7,          // teste grátis, só para quem criou a conta antes de semTesteDesde
+  semTesteDesde: Date.parse('2026-12-10T22:30:00Z'),   // a partir daqui: sem teste grátis, compra direta
   backend: {            // preencha para ligar o modo NUVEM
     supabaseUrl: 'https://cycewpzileanvxbiipyj.supabase.co',
     supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5Y2V3cHppbGVhbnZ4YmlpcHlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDMxMTcsImV4cCI6MjExMTkxOTExN30.q-fVQ_sclfWbyL3IqEFp-3OGN7cnDEXxpWnIbMvVbKY' // chave pública "anon" (feita para ficar no app)
@@ -232,6 +233,8 @@ const CONFIG = {
   ],
   benefits: ['Os 5 jogos com dificuldade automática (inclui Ache o diferente, Siga os números e Jogo da memória)', 'Relatório de 30 dias para acompanhar a evolução', 'Todos os recursos de rotina, foco e calma']
 };
+// Dias de teste grátis de uma conta: só quem se cadastrou antes de CONFIG.semTesteDesde
+const diasTeste = criado => (criado || 0) < CONFIG.semTesteDesde ? CONFIG.trialDays : 0;
 const ACC_KEY = 'lumi-contas', SES_KEY = 'lumi-sessao';
 async function hashPw(pw, salt){
   const data = new TextEncoder().encode(salt + ':' + pw);
@@ -334,7 +337,7 @@ const CloudAuth = {
   signOut(){ SB.auth.signOut(); CU = null; SUB = null; ADMIN = false; USER = null; S = structuredClone(DEF); },
   user(){
     if(!CU) return null;
-    const trialEnd = (Date.parse(CU.created_at) || Date.now()) + CONFIG.trialDays*864e5;
+    const criado = Date.parse(CU.created_at) || Date.now(); const trialEnd = criado + diasTeste(criado)*864e5;
     return { name: (CU.user_metadata || {}).name || '', plan: subAtiva() ? 'premium' : (Date.now() < trialEnd ? 'trial' : 'free'), trialEnd, planName: '' };
   },
   push(){   // envia o progresso para a nuvem (pais veem em qualquer aparelho)
@@ -486,7 +489,7 @@ function backBar(title){
 const SCREENS = {home, routine, focus, games, simon, gng, odd, nums, mem, calm, rewards};
 function go(name){
   clearAll(); mode = 'child';
-  if(!USER) return login('in');
+  if(!USER) return login(['#cadastro', '#obrigado'].includes(location.hash) ? 'up' : 'in');
   if(!S.pin) return setup();
   if(isLocked()) return lock();
   if(['odd','nums','mem'].includes(name) && !isPremium()) name = 'games';
@@ -1154,7 +1157,7 @@ function login(tab){
       <label class="fl">E-mail<input id="lmail" type="email" autocomplete="email" required></label>
       <label class="fl">Senha${up ? ' (mínimo 6 caracteres)' : ''}${pwField('lpw', `minlength="6" autocomplete="${up ? 'new-password' : 'current-password'}" required`)}</label>
       <p class="err" id="lerr" role="alert"></p>
-      <button class="pill" id="lbtn" style="width:100%">${up ? `Criar conta e testar ${CONFIG.trialDays} dias grátis` : 'Entrar'}</button>
+      <button class="pill" id="lbtn" style="width:100%">${up ? (diasTeste(Date.now()) ? `Criar conta e testar ${CONFIG.trialDays} dias grátis` : 'Criar conta') : 'Entrar'}</button>
     </form>
     ${up ? '<p class="hint">Ao criar a conta você concorda com os Termos de Uso e a Política de Privacidade.</p>'
          : `<p class="hint"><button class="link" onclick="forgotPw()">Esqueci minha senha</button></p>`}
@@ -1170,10 +1173,10 @@ async function doAuth(up){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw 'Digite um e-mail válido.';
     if(p.length < 6) throw 'A senha precisa ter pelo menos 6 caracteres.';
     $('lbtn').disabled = true;
-    if(up){ const n = $('lname').value.trim(); if(!n) throw 'Digite seu nome.'; await Auth.signUp(n, e, p); if(window.fbq){ fbq('track', 'CompleteRegistration'); fbq('track', 'StartTrial', {value: 0, currency: 'BRL', predicted_ltv: 47}); } }
+    if(up){ const n = $('lname').value.trim(); if(!n) throw 'Digite seu nome.'; await Auth.signUp(n, e, p); if(window.fbq){ fbq('track', 'CompleteRegistration'); if(diasTeste(Date.now())) fbq('track', 'StartTrial', {value: 0, currency: 'BRL', predicted_ltv: 47}); } }
     else await Auth.signIn(e, p);
     greeted = false; applySettings(); go('home');
-    if(up) setTimeout(() => toast(`Bem-vindo! ${CONFIG.trialDays} dias de Premium grátis 🎉`), 300);
+    if(up) setTimeout(() => toast(diasTeste(Date.now()) ? `Bem-vindo! ${CONFIG.trialDays} dias de Premium grátis 🎉` : (isPremium() ? 'Conta criada! Seu acesso completo já está liberado ⭐' : 'Conta criada! 🎉')), 300);
   }catch(x){
     err.textContent = typeof x === 'string' ? x : 'Algo deu errado. Tente de novo.';
     const b = $('lbtn'); if(b) b.disabled = false;
@@ -1262,7 +1265,7 @@ function admSituacao(r){
     const prazo = s.status === 'manual' ? (s.fim_periodo ? ` até ${fmtDia(s.fim_periodo)}` : ' sem prazo') : '';
     return {ok, txt: vencido ? `Prazo vencido em ${fmtDia(s.fim_periodo)}` : (ADM_STATUS[s.status] || s.status) + prazo};
   }
-  const fim = (Date.parse(r.criado) || 0) + CONFIG.trialDays*864e5;
+  const criado = Date.parse(r.criado) || 0; const fim = criado + diasTeste(criado)*864e5;
   return Date.now() < fim ? {ok:true, txt:`Teste grátis até ${fmtDia(fim)}`} : {ok:false, txt:'Sem acesso (plano gratuito)'};
 }
 function admRender(){
