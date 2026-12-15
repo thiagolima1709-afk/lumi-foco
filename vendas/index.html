@@ -213,6 +213,13 @@ footer p+p{margin-top:8px}
 .note{max-width:760px;margin:0 auto}
 
 .sticky{display:none}
+.price-line{margin-top:14px;font-size:15px;font-weight:700;color:var(--muted)}
+.price-line b{color:var(--ink)}
+.plan .safe{font-size:14px;font-weight:700;color:var(--muted);margin-top:10px}
+.next{max-width:760px;margin:26px auto 0;background:#fff;border-radius:22px;padding:20px 22px;text-align:left}
+.next h3{font-size:18px;margin-bottom:10px}
+.next ol{margin:0;padding-left:22px;display:grid;gap:6px;font-weight:700;color:var(--muted)}
+.next ol b{color:var(--ink)}
 
 @media(max-width:900px){
   .hero .in,.parents .in,.turn .in{grid-template-columns:minmax(0,1fr)}
@@ -303,6 +310,7 @@ fbq('track', 'PageView');
       <div class="cta-row">
         <a class="btn big" data-checkout="anual" href="#oferta">Quero o Lumi Foco</a>
       </div>
+      <p class="price-line"><b>R$ 47 por ano</b> (R$ 3,92 por mês) · <b>7 dias de garantia</b>: não gostou, devolvemos 100%</p>
       <div class="trust"><span>🔒 Sem anúncios</span><span>👨‍👩‍👧 Área dos pais com PIN</span><span>📱 Celular, tablet e computador</span></div>
     </div>
     <div class="stage" aria-label="Tela inicial do app Lumi Foco">
@@ -510,9 +518,19 @@ fbq('track', 'PageView');
         <div class="price">R$ 47<small>/ano</small></div>
         <p class="per">Equivale a <b>R$ 3,92 por mês</b></p>
         <a class="btn" data-checkout="anual" href="../">Quero o Lumi Foco</a>
+        <p class="safe">🛡️ 7 dias de garantia: se não for para vocês, devolvemos 100%</p>
       </div>
     </div>
     <p class="small">Pagamento seguro pela Greenn · cartão ou Pix · Cancele quando quiser</p>
+    <div class="next">
+      <h3>O que acontece quando você clica</h3>
+      <ol>
+        <li>Abre o <b>checkout seguro da Greenn</b>, a plataforma que processa o pagamento.</li>
+        <li>Ela pede <b>nome, e-mail, celular e CPF</b>: é o padrão da Greenn em toda compra.</li>
+        <li>Você paga com <b>cartão ou Pix</b> e recebe a confirmação por e-mail.</li>
+        <li>Abre o app, cria a conta <b>com o mesmo e-mail</b> e o acesso é liberado na hora.</li>
+      </ol>
+    </div>
     <p class="small">Já comprou? <a href="../#cadastro" data-app style="font-weight:900">Crie sua conta com o mesmo e-mail da compra</a> e o acesso completo é liberado.</p>
   </div>
 </section>
@@ -605,9 +623,12 @@ fbq('track', 'PageView');
     a.href = url ? url + location.search : APP;   // leva utm/fbclid do anúncio até a Greenn
     if(url) a.rel = 'noopener';
   });
-  /* Evento do Pixel: clique no checkout */
-  const px = (ev, data) => { if(window.fbq) fbq('track', ev, data); };
-  document.querySelectorAll('[data-checkout]').forEach(a => a.addEventListener('click', () => px('InitiateCheckout', {value: 47, currency: 'BRL', content_name: 'Lumi Foco Anual'})));
+  /* Evento do Pixel: clique no botão de comprar.
+     Evento personalizado de propósito: o InitiateCheckout oficial já é enviado pela Greenn
+     quando o checkout abre, e mandar os dois contava cada pessoa duas vezes. */
+  document.querySelectorAll('[data-checkout]').forEach(a => a.addEventListener('click', () => {
+    if(window.fbq) fbq('trackCustom', 'CliqueComprar', {value: 47, currency: 'BRL', content_name: 'Lumi Foco Anual'});
+  }));
   document.getElementById('ano').textContent = new Date().getFullYear();
   const st = document.getElementById('sticky'), offer = document.getElementById('oferta');
   const upd = () => {
